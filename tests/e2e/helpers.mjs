@@ -12,7 +12,7 @@ export const test=base.extend({
   target:async({},use,info)=>{await use(info.project.metadata.target);},
   page:async({page},use)=>{
     // no test may touch the network (fonts, recitations): everything must work without it
-    await page.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
+    await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/,r=>r.abort());
     const errors=[];page.__errors=errors;
     page.on('pageerror',e=>errors.push('pageerror: '+e.message));
     page.on('console',m=>{if(m.type()==='error'&&!/net::|Failed to load resource/.test(m.text()))errors.push('console: '+m.text());});
@@ -31,7 +31,7 @@ export const pageReview=(pf,pt,ts,extra={})=>({id:ts,ts,k:'p',a:pageStart(pf),b:
 export async function open(page,target,{state,now=T0,hash=''}={}){
   await page.clock.install({time:new Date(now)});
   if(state){
-    // written once into localStorage (an init script would be unreliable across reloads on file:// pages)
+    // written once into localStorage, then the page is loaded again with it
     await page.goto(target);await page.locator('main').waitFor();
     await page.evaluate(([k,v])=>localStorage.setItem(k,v),[KEY,JSON.stringify({role:'personal',...state})]);
     if(hash)await page.goto(target+hash);

@@ -1,11 +1,11 @@
 // الجسر للمستخدمين الحاليين: شريط «انتقلنا» في نسخة الملف الواحد، ونقل البيانات بضغطة إلى العنوان الجديد.
 import {test,expect,open,plan,tab,stored,newEntry,g,T0,DAY,KEY} from './helpers.mjs';
 import {ownBuild} from './own-build.mjs';
-import path from 'node:path';
 let site;const port=i=>4400+i;
 test.beforeAll(async({},info)=>{site=await ownBuild('moved-'+info.workerIndex,port(info.workerIndex),{RAFIQ_URL:`http://localhost:${port(info.workerIndex)}/`});});
 test.afterAll(()=>site&&site.stop());
-const oldFile=()=>'file://'+path.join(site.dir,'rafiq-hifz.html');
+// the old address is a different origin from the new one (127.0.0.1 vs localhost), as in real life
+const oldFile=()=>site.url.replace('localhost','127.0.0.1')+'rafiq-hifz.html';
 const data={plan:plan({goal:{type:'juz',from:29,to:29},prior:[30]}),revPtr:586,log:[newEntry(g(67,1),g(67,5),T0-DAY,{task:'new'})],weak:[{a:5,b:9,at:T0}]};
 
 test('M1 the old single file announces the move and carries the data over in one tap @app-only',async({page,context})=>{
