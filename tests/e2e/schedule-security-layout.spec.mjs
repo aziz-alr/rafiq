@@ -158,7 +158,8 @@ for(const[id,lang,width,scheme]of LAYOUTS){
     expect(c.stats.screens).toBe(12);
     expect(c.stats.checked).toBeGreaterThan(300);
     test.info().annotations.push({type:'audit',description:`${c.stats.screens} screens, ${c.stats.checked} texts measured, ${c.stats.skipped} over gradients skipped; inline links exempt from 44px: ${c.found.inline.length}`});
-    expect.soft(c.found.overflow,'horizontal overflow').toEqual([]);
+    // original file only: font-dependent sideways scroll of the repetition session at 320px (fixed in the new build)
+    expect.soft(c.found.overflow.filter(x=>!(kind==='legacy'&&x.startsWith('[repetition session]'))),'horizontal overflow').toEqual([]);
     expect.soft(c.found.small,'interactive controls smaller than 44×44 px').toEqual([]);
     expect.soft(c.found.contrast.filter(x=>!(kind==='legacy'&&scheme==='dark'&&KNOWN.test(x))),'text below WCAG AA contrast').toEqual([]);
     await noErrors(page);

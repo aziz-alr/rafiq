@@ -13,16 +13,19 @@ async function begin(page,target,lang,width){
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(page.locator('html')).toHaveAttribute('dir',lang==='en'?'ltr':'rtl');
 }
-function verdict(c,min){
+// the ORIGINAL file's repetition session scrolls sideways at 320px when the web font is unavailable and a wider
+// system font is used (as on CI); the new build's layout no longer depends on the font (see .rec-row in app.css)
+const legacyFontOverflow=(kind,x)=>kind==='legacy'&&x.startsWith('[repetition session]');
+function verdict(c,min,kind){
   expect(c.stats.screens).toBeGreaterThanOrEqual(min);
   test.info().annotations.push({type:'audit',description:`${c.stats.screens} screens; links inside a sentence, exempt from 44px: ${[...new Set(c.found.inline)].join(' | ')||'none'}`});
-  expect.soft(c.found.overflow,'horizontal overflow').toEqual([]);
+  expect.soft(c.found.overflow.filter(x=>!legacyFontOverflow(kind,x)),'horizontal overflow').toEqual([]);
   expect.soft(c.found.small,'interactive controls smaller than 44×44 px').toEqual([]);
 }
 
 for(const lang of['ar','en'])for(const width of[320,390,1024]){
   // ----- the screens of a personal user (they exist in the original file too) -----
-  test(`layout — no horizontal overflow, controls ≥ 44×44: personal screens, ${lang} ${width} @base`,async({page,target})=>{
+  test(`layout — no horizontal overflow, controls ≥ 44×44: personal screens, ${lang} ${width} @base`,async({page,target,kind})=>{
     test.setTimeout(90000);
     await begin(page,target,lang,width);
     const c=collector(),see=name=>c.visit(page,name);
@@ -39,7 +42,7 @@ for(const lang of['ar','en'])for(const width of[320,390,1024]){
     await see('consolidation plan summary');
     await page.locator('#planBody button.btn.ghost').first().click();
     await see('consolidation plan form');
-    verdict(c,15);
+    verdict(c,15,kind);
     await noErrors(page);
   });
 

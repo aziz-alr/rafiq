@@ -310,10 +310,10 @@ select.field{cursor:pointer}
 @media (max-width:360px){.bk-row{grid-template-columns:1fr}}
 
 /* ---------- التلاوة في جلسة التكرار ---------- */
-.rec{display:grid;gap:8px}
-.rec-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rec-sel{min-height:46px;padding:8px 10px;font-size:var(--fs-sm)}
-.rec-play{width:100%}
+.rec{display:grid;gap:8px;min-width:0}
+.rec-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.rec-sel{min-height:46px;padding:8px 10px;font-size:var(--fs-sm);min-width:0;width:100%}
+.rec-play{width:100%;min-width:0;white-space:normal}
 .rec-play[aria-pressed="true"]{background:var(--brand-50)}
 .note-card{background:var(--surface);border:1px solid var(--c-recent);border-inline-start:5px solid var(--c-recent);border-radius:var(--r-lg);padding:var(--sp-4);display:grid;gap:8px}
 .note-card .nt{font-size:var(--fs-lg);font-weight:var(--fw-b);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
