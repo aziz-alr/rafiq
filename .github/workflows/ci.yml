@@ -1,0 +1,34 @@
+# Runs every check on each push and pull request. Nothing is published unless all of them pass
+# (deploy.yml calls this workflow first).
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Quran data — full comparison with quran-meta (must be 0 differences)
+        run: npm run test:data
+      - name: Unit tests (logic)
+        run: npm run test:unit
+      - name: End-to-end tests (built app, single file, and the original file as baseline)
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 7

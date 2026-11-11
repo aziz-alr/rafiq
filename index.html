@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رفيق حفظ القرآن</title>
+<meta name="description" content="خطة يومية بسيطة لحفظ القرآن الكريم ومراجعته: الحفظ الجديد، ومراجعة الجديد، ومراجعة المحفوظ السابق.">
+<meta name="theme-color" content="#22B4CA">
+<!--build:head-->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="رفيق الحفظ">
+<link rel="stylesheet" href="fonts/fonts.css">
+<!--/build:head-->
+<!--build:css-->
+<link rel="stylesheet" href="src/styles/app.css">
+<!--/build:css-->
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <button type="button" class="back-btn" id="backBtn" aria-label="رجوع" title="رجوع" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" class="back-btn home-btn" id="homeBtn" aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button>
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.25v13m0-13C10.83 5.48 9.25 5 7.5 5S4.17 5.48 3 6.25v13C4.17 18.48 5.75 18 7.5 18s3.33.48 4.5 1.25m0-13C13.17 5.48 14.75 5 16.5 5s3.33.48 4.5 1.25v13C19.83 18.48 18.25 18 16.5 18s-3.33.48-4.5 1.25"/></svg>
+    </div>
+    <div>
+      <h1>رفيق حفظ القرآن</h1>
+      <p>خطة بسيطة للحفظ والمراجعة، خطوة بخطوة</p>
+    </div>
+    <span class="streak" id="streak" role="status" hidden></span>
+    <button type="button" class="lang-btn" id="langBtn" lang="en" aria-label="EN — Switch to English">EN</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="أقسام الموقع">
+  <div class="tabs-in" role="tablist">
+    <button class="tab" role="tab" id="tab-today" aria-controls="p-today" data-tab="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8.5 15l2.5 2.5 4.5-4.5"/></svg>اليوم</button>
+    <button class="tab" role="tab" id="tab-plan" aria-controls="p-plan" data-tab="plan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>خطتي</button>
+    <button class="tab" role="tab" id="tab-log" aria-controls="p-log" data-tab="log">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" stroke-linecap="round"/></svg>السجل</button>
+    <button class="tab" role="tab" id="tab-guide" aria-controls="p-guide" data-tab="guide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01" stroke-linecap="round"/></svg>الشرح</button>
+    <button class="tab" role="tab" id="tab-halaqa" aria-controls="p-halaqa" data-tab="halaqa" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5" stroke-linecap="round"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.3.2 4 1.7 4.5 4.3" stroke-linecap="round"/></svg>حلقتي</button>
+  </div>
+</nav>
+
+<main>
+  <!-- ================= TODAY ================= -->
+  <section class="panel" id="p-today" role="tabpanel" aria-labelledby="tab-today">
+    <h2 class="sr">ورد اليوم</h2>
+    <div id="todayBody" class="panel"></div>
+    <aside class="tip">
+      <h2>وصية نبوية للحفظ</h2>
+      <blockquote lang="ar" dir="rtl">«تعاهدوا هذا القرآن، فوالذي نفس محمد بيده لهو أشد تفلّتًا من الإبل في عُقُلها»</blockquote>
+      <p class="en-only" lang="en" style="margin:6px 0 0;font-size:.9rem">“Keep on reciting this Qur'an, for by the One in Whose Hand my soul is, the Qur'an slips away from memory faster than camels escaping their tying ropes.”</p>
+      <small>متفق عليه. اجعل المراجعة المستمرة ركيزةً مع حفظك الجديد.</small>
+    </aside>
+  </section>
+
+  <!-- ================= PLAN ================= -->
+  <section class="panel" id="p-plan" role="tabpanel" aria-labelledby="tab-plan" hidden>
+    <div id="planBody" class="panel"></div>
+  </section>
+
+  <!-- ================= LOG ================= -->
+  <section class="panel" id="p-log" role="tabpanel" aria-labelledby="tab-log" hidden>
+    <section class="card">
+      <h2 style="margin-bottom:6px">تسجيل يدوي</h2>
+      <p class="hint" style="margin:0 0 16px">لتسجيل مقدار مختلف عن خطة اليوم، أو مراجعة إضافية.</p>
+      <div class="stack">
+        <div>
+          <span class="lbl" id="kindLbl">نوع التسجيل</span>
+          <div class="seg" role="radiogroup" aria-labelledby="kindLbl">
+            <button type="button" role="radio" data-kind="n">حفظ جديد</button>
+            <button type="button" role="radio" data-kind="r">مراجعة</button>
+          </div>
+        </div>
+        <div>
+          <span class="lbl" id="modeLbl">التحديد</span>
+          <div class="seg" role="radiogroup" aria-labelledby="modeLbl">
+            <button type="button" role="radio" data-mode="v">بالآية</button>
+            <button type="button" role="radio" data-mode="p">بالصفحة</button>
+          </div>
+        </div>
+
+        <div class="stack" data-show="v">
+          <div>
+            <label for="surah">السورة</label>
+            <select id="surah" class="field"></select>
+            <div class="meta"><span>رقم السورة: <b id="sNum"></b></span><span>عدد آياتها: <b id="sTotal"></b></span></div>
+          </div>
+          <div class="presets">
+            <button type="button" class="chip" data-vp="all">السورة كاملة</button>
+            <button type="button" class="chip" data-vp="half">نصف السورة</button>
+            <button type="button" class="chip" data-vp="quarter">ربع السورة</button>
+          </div>
+          <div class="two">
+            <div><label for="from">من آية</label><input id="from" data-req="1" class="field" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-from"><p class="err" id="err-from" role="alert" hidden></p></div>
+            <div><label for="to">إلى آية</label><input id="to" data-req="1" class="field" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-to"><p class="err" id="err-to" role="alert" hidden></p></div>
+          </div>
+        </div>
+
+        <div class="stack" data-show="p" hidden>
+          <div class="presets">
+            <button type="button" class="chip" data-pp="1">صفحة واحدة</button>
+            <button type="button" class="chip" data-pp="2">صفحتان</button>
+            <button type="button" class="chip" data-pp="juz">بقية الجزء</button>
+          </div>
+          <div class="two">
+            <div><label for="fromP">من صفحة</label><input id="fromP" data-req="1" class="field" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-fromP"><p class="err" id="err-fromP" role="alert" hidden></p></div>
+            <div><label for="toP">إلى صفحة</label><input id="toP" data-req="1" class="field" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-toP"><p class="err" id="err-toP" role="alert" hidden></p></div>
+          </div>
+          <div class="cover" id="cover" aria-live="polite"></div>
+        </div>
+
+        <button type="button" class="btn" id="record">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 4v16m8-8H4"/></svg>
+          تسجيل
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row-between" style="margin-bottom:12px">
+        <h2>سجل الأوراد<span class="badge" id="logCount"></span></h2>
+        <button type="button" class="link danger" id="clear">مسح السجل</button>
+      </div>
+      <div id="logBody" class="loglist"></div>
+    </section>
+  </section>
+
+  <!-- ================= HALAQA (teachers) ================= -->
+  <section class="panel" id="p-halaqa" role="tabpanel" aria-labelledby="tab-halaqa" hidden>
+    <div id="halaqaBody" class="panel"></div>
+  </section>
+
+  <!-- ================= GUIDE ================= -->
+  <section class="panel" id="p-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <section class="card"><h2>طريقة الاستخدام</h2><p class="hint" style="margin-top:4px">أربع خطوات فقط. الصور توضح مكان الضغط.</p></section>
+
+    <section class="card g-step">
+      <div class="g-head"><span class="step-n">١</span><div><h3>ضع خطتك مرة واحدة</h3><p>من «خطتي»: اختر نوع الخطة (حفظ جديد، أو تثبيت المحفوظ لمن يحفظ القرآن أو أجزاء منه)، ثم المقدار وأيام الأسبوع، واضغط «احفظ الخطة».</p></div></div>
+      <div class="mock" aria-hidden="true">
+        <span class="lbl">ماذا تريد أن تحفظ؟</span>
+        <div class="opts" style="margin-bottom:10px"><span class="opt">القرآن كاملًا</span><span class="opt" aria-checked="true">أجزاء محددة</span><span class="opt">سور محددة</span></div>
+        <span class="lbl">مقدار الحفظ اليومي</span>
+        <div class="opts" style="margin-bottom:12px"><span class="opt">٥ آيات</span><span class="opt">نصف صفحة</span><span class="opt" aria-checked="true">صفحة</span></div>
+        <div class="mark"><span class="btn">احفظ الخطة</span></div>
+      </div>
+    </section>
+
+    <section class="card g-step">
+      <div class="g-head"><span class="step-n">٢</span><div><h3>افتح «اليوم» كل يوم</h3><p>ستجد مهام يومك جاهزة: الحفظ الجديد، ومراجعة الجديد، ومراجعة المحفوظ السابق.</p></div></div>
+      <div class="mock" aria-hidden="true" style="display:grid;gap:8px">
+        <div class="task" style="--c:var(--emerald)"><div class="task-title">١. الحفظ الجديد</div><div class="task-range">سورة الملك ١–٥</div></div>
+        <div class="task" style="--c:var(--gold)"><div class="task-title">٢. مراجعة الجديد</div><div class="task-range">ما حفظته في آخر ٧ أيام</div></div>
+        <div class="task" style="--c:var(--blue)"><div class="task-title">٣. مراجعة المحفوظ السابق</div><div class="task-range">الصفحات ٥٨٢–٥٨٦</div></div>
+      </div>
+    </section>
+
+    <section class="card g-step">
+      <div class="g-head"><span class="step-n">٣</span><div><h3>اضغط زر الإتمام بعد أن تنتهي</h3><p>المهمة الحالية تظهر في بطاقة «الآن». بعد أن تنتهي اضغط زرها مرة واحدة، فتُسجَّل وتنتقل البطاقة إلى المهمة التالية، وتكتمل أقواس الدائرة في الأعلى. وإن ضغطت بالخطأ فاضغط «تراجع».</p></div></div>
+      <div class="mock" aria-hidden="true" style="display:grid;gap:8px">
+        <div class="now" style="--c:var(--c-new);padding:14px"><div class="now-k"><i></i>الآن · الحفظ الجديد</div><div class="now-r" style="font-size:1.3rem">سورة الملك ١–٥</div>
+          <div class="mark"><span class="btn hold" style="min-height:46px"><span class="hold-txt">✓ أتممت الحفظ</span></span></div></div>
+      </div>
+    </section>
+
+    <section class="card g-step">
+      <div class="g-head"><span class="step-n">٤</span><div><h3>أخطأت؟ اضغط «تراجع»</h3><p>بعد أي تسجيل أو حذف يظهر زر «تراجع» لثوانٍ في أسفل الشاشة. ولتسجيل مقدار مختلف استخدم «السجل».</p></div></div>
+      <div class="mock" aria-hidden="true"><div class="mock-toast"><span>سُجّل حفظ اليوم</span><span class="mark" style="border:1.5px solid var(--toast-action);border-radius:9px;padding:6px 12px;color:var(--toast-action);font-weight:700">تراجع</span></div></div>
+    </section>
+
+    <section id="guideHalaqa" class="card" hidden>
+      <h2 style="margin-bottom:8px">الحلقة: بين الطالب والمعلم</h2>
+      <ul class="hint" style="margin:0;padding-inline-start:18px;display:grid;gap:6px">
+        <li>الطالب: من «اليوم» اضغط «📤 أرسل تقريري للمعلم» وأرسل الرسالة بالواتساب.</li>
+        <li>المعلم: من «حلقتي» اضغط «📥 إضافة تقرير طالب» والصق رسالة الطالب كما هي.</li>
+        <li>المعلم يرسل خطة أو ملاحظة من بطاقة الطالب، والطالب يلصقها في «خطتي» ← «📥 استيراد من المعلم».</li>
+        <li>لا توجد مزامنة تلقائية ولا خادم: كل شيء ينتقل برسائل ترسلونها أنتم. الرمز في آخر الرسالة مرمَّز لا مشفَّر، فمن تصله الرسالة يستطيع قراءة ما فيها.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-bottom:8px">🔒 خصوصيتك وبياناتك</h2>
+      <ul class="hint" style="margin:0;padding-inline-start:18px;display:grid;gap:4px">
+        <li><span>سجلك وخطتك محفوظان في متصفحك على هذا الجهاز فقط، ولا يُرسلان إلى أي خادم، ولا يوجد تتبع أو إعلانات.</span> <span><!--single:fonts-->الخطوط محفوظة داخل التطبيق.<!--/single:fonts--></span> <span>التلاوات تُحمَّل من موقع everyayah.com عند تشغيلها فقط.</span></li>
+        <li>استخدم الجهاز والمتصفح نفسيهما كل يوم. ومسح بيانات المتصفح يحذف سجلك.</li>
+        <li>احتفظ بنسخة احتياطية من «خطتي». ملف النسخة يحتوي سجلك، فاحفظه في مكان آمن.</li>
+      </ul>
+    </section>
+  </section>
+</main>
+
+<footer><span lang="ar">«خيركم من تعلّم القرآن وعلّمه» — جعله الله في ميزان حسناتكم.</span><span class="en-only" lang="en" style="display:none;margin-top:4px">“The best of you are those who learn the Qur'an and teach it.” (Al-Bukhari)</span></footer>
+<div id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastUndo" class="toast-btn" hidden>تراجع</button></div>
+<dialog id="repDlg" class="rep" aria-labelledby="repTitle">
+  <div class="rep-in">
+    <div class="rep-top"><button type="button" class="dlg-back" data-close aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="dlg-back dlg-home" data-home aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button>
+      <div><div class="rep-k">جلسة تكرار وتثبيت</div><h2 class="rep-range" id="repTitle"></h2></div>
+      <button type="button" class="rep-close" id="repClose" aria-label="إغلاق الجلسة">✕</button>
+    </div>
+    <div class="opts rep-targets" role="radiogroup" aria-label="هدف التكرار" id="repTargets">
+      <button type="button" class="opt" role="radio" data-target="10">١٠ مرات</button>
+      <button type="button" class="opt" role="radio" data-target="20">٢٠ مرة</button>
+      <button type="button" class="opt" role="radio" data-target="40">٤٠ مرة</button>
+    </div>
+    <div class="rec" id="recBox">
+      <div class="rec-row">
+        <label for="recReciter" class="sr">القارئ</label>
+        <select id="recReciter" class="field rec-sel"><option value="husary">الحصري</option><option value="minshawi">المنشاوي</option></select>
+        <label for="recPer" class="sr">تكرار كل آية</label>
+        <select id="recPer" class="field rec-sel"><option value="1">كل آية مرة</option><option value="3">كل آية ٣ مرات</option><option value="5">كل آية ٥ مرات</option></select>
+      </div>
+      <button type="button" class="btn sec rec-play" id="recPlay" aria-pressed="false">▶ استمع وردّد مع القارئ</button>
+      <p class="hint rec-status" id="recStatus" role="status" style="margin:0;text-align:center"></p>
+    </div>
+    <button type="button" class="rep-tap" id="repTap" aria-describedby="repHint">
+      <span class="rep-ring">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46"/><circle class="val" id="repArc" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="289.03"/></svg>
+        <span><span class="rep-num" id="repNum">٠</span><span class="rep-of" id="repOf"></span></span>
+      </span>
+    </button>
+    <p class="hint" id="repHint" style="text-align:center;margin:0">اضغط على الدائرة بعد كل تكرار</p>
+    <div class="rep-done" id="repDone" role="status" hidden></div>
+    <p class="hint" style="text-align:center;margin:0;font-size:.72rem">التلاوات من <a href="https://everyayah.com/" target="_blank" rel="noopener noreferrer">everyayah.com</a></p>
+    <div class="rep-tools">
+      <button type="button" class="link plain" id="repMinus">تراجع عن نقرة</button>
+      <button type="button" class="link plain" id="repReset">البدء من الصفر</button>
+    </div>
+  </div>
+</dialog>
+<input type="file" id="restoreFile" accept=".json,application/json" class="sr" style="position:fixed;left:0;top:0" tabindex="-1" aria-hidden="true">
+<input type="file" id="codeFile" accept=".json,application/json,.txt,text/plain" class="sr" style="position:fixed;left:0;top:0" tabindex="-1" aria-hidden="true">
+<dialog id="codeDlg" aria-labelledby="codeTitle">
+  <div class="rep-top"><button type="button" class="dlg-back" data-close aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="dlg-back dlg-home" data-home aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button><h2 id="codeTitle" style="margin:0;font-size:1.05rem"></h2><button type="button" class="rep-close" id="codeClose" aria-label="إغلاق">✕</button></div>
+  <p id="codeHint" class="hint" style="margin:6px 0 10px"></p>
+  <label for="codeText" class="sr">النص</label>
+  <textarea id="codeText" class="field" rows="7" aria-describedby="err-codeText"></textarea>
+  <p class="err" id="err-codeText" role="alert" hidden></p>
+  <div class="code-actions" id="codeActions"></div>
+</dialog>
+<dialog id="confirmDlg" aria-labelledby="dlgText">
+  <p id="dlgText"></p>
+  <div class="dlg-actions">
+    <button type="button" class="dlg-btn" id="dlgCancel" autofocus>إلغاء</button>
+    <button type="button" class="dlg-btn danger" id="dlgOk"></button>
+  </div>
+</dialog>
+<!--build:js-->
+<script type="module" src="src/main.js"></script>
+<!--/build:js-->
+</body>
+</html>

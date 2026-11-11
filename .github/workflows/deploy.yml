@@ -1,0 +1,41 @@
+# Publishes dist/ to GitHub Pages — only from main, and only after the full test workflow passes.
+# One-time setup in the repository: Settings → Pages → Source: «GitHub Actions».
+# Custom domain: add the repository variable RAFIQ_URL (e.g. https://example.org/) and put the bare
+# domain in public/CNAME; until then the app is served from the default github.io address.
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  tests:
+    uses: ./.github/workflows/ci.yml
+  deploy:
+    needs: tests
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          RAFIQ_URL: ${{ vars.RAFIQ_URL }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
