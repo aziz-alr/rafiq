@@ -13,6 +13,8 @@ export const test=base.extend({
   page:async({page},use)=>{
     // no test may touch the network (fonts, recitations): everything must work without it
     await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/,r=>r.abort());
+    // WIDE_FONT=1 forces a wide system font, to check that no layout depends on the web font being loaded
+    if(process.env.WIDE_FONT)await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='*{font-family:"DejaVu Sans",Verdana,sans-serif!important}';document.head.append(st);}));
     const errors=[];page.__errors=errors;
     page.on('pageerror',e=>errors.push('pageerror: '+e.message));
     page.on('console',m=>{if(m.type()==='error'&&!/net::|Failed to load resource/.test(m.text()))errors.push('console: '+m.text());});

@@ -498,3 +498,6 @@ html[dir="ltr"] .switch[aria-checked="true"] .sw-knob{transform:translateX(24px)
 /* ---------- strips under the header (update ready, moved) ---------- */
 .strip{display:grid;gap:8px;margin-bottom:var(--sp-3,12px);border:1px solid var(--line)}
 .q-k{font-family:var(--font-ui);font-size:var(--fs-sm);font-weight:var(--fw-b);color:var(--text-2)}
+/* dialog title rows: the title gives way (wraps) before the three 46px buttons can push the row sideways,
+   whatever font is in use */
+.rep-top>:not(button){min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
