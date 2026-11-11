@@ -59,3 +59,14 @@ export const nextDay=(page,n=1)=>forward(page,n*DAY);
 // save the plan form as it stands
 export async function savePlan(page){await page.locator('#planBody button.btn',{hasText:/احفظ الخطة|Save/}).click();}
 export async function noErrors(page){expect(page.__errors,'console/page errors').toEqual([]);}
+// Like open(…,{state}), for tests that reload the page afterwards: the data is written to localStorage once
+// (no init script), so a later page.reload() can never re-seed it. (On file:// targets the init-script guard
+// of open() intermittently finds sessionStorage empty after a reload and overwrites what the app saved.)
+export async function openStored(page,target,state,{now=T0}={}){
+  await page.clock.install({time:new Date(now)});
+  await page.goto(target);
+  await page.locator('#todayBody').waitFor();
+  await page.evaluate(([k,v])=>localStorage.setItem(k,v),[KEY,JSON.stringify({role:'personal',...state})]);
+  await page.reload();
+  await page.locator('#todayBody').waitFor();
+}
