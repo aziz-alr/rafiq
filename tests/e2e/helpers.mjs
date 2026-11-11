@@ -30,8 +30,13 @@ export const pageReview=(pf,pt,ts,extra={})=>({id:ts,ts,k:'p',a:pageStart(pf),b:
 // whatever the app itself saved afterwards.
 export async function open(page,target,{state,now=T0,hash=''}={}){
   await page.clock.install({time:new Date(now)});
-  if(state)await page.addInitScript(([k,v])=>{if(!sessionStorage.getItem('__seeded')){sessionStorage.setItem('__seeded','1');localStorage.setItem(k,v);}},[KEY,JSON.stringify({role:'personal',...state})]);
-  await page.goto(target+hash);
+  if(state){
+    // written once into localStorage (an init script would be unreliable across reloads on file:// pages)
+    await page.goto(target);await page.locator('main').waitFor();
+    await page.evaluate(([k,v])=>localStorage.setItem(k,v),[KEY,JSON.stringify({role:'personal',...state})]);
+    if(hash)await page.goto(target+hash);
+    await page.reload();
+  }else await page.goto(target+hash);
   await page.locator('#todayBody').waitFor();
 }
 export const stored=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);

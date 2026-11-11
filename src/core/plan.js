@@ -84,20 +84,23 @@ export function buildSchedule(p,n){
     const date=new Date(t0);date.setDate(date.getDate()+d);
     const day=startOfDay(date.getTime()),today=d===0;
     const row={day,date,today,rest:!today&&rest.includes(date.getDay()),news:[],recent:[],old:null,goalDone:false,doneNew:false,doneOld:false};
+    let nx=null;
     if(!row.rest){
       if(p.mode==='review'){}
       else if(today&&doneToday('new')){
         row.doneNew=true;
         row.news=state.log.filter(e=>(e.task==='new'||e.task==='extra')&&e.ts>=t0).sort((x,y)=>x.ts-y.ts).map(e=>({a:e.a,b:e.b}));
       }else{
-        const nx=nextNew(p,m);
-        if(nx){row.news=[nx];for(let i=nx.a;i<=nx.b;i++)m[i]=1;news.push({ts:day,a:nx.a,b:nx.b});}
-        else row.goalDone=true;
+        nx=nextNew(p,m);
+        if(nx)row.news=[nx];else row.goalDone=true;
       }
       row.recent=p.mode==='review'?[]:mergeRanges(news.filter(x=>x.ts>=day-7*DAY&&x.ts<day));
       const od=today&&doneToday('old');
       if(od){row.old={pf:od.pf,pt:od.pt};row.doneOld=true;}
       else{const o=pickOld(p,m,ptr,news,day);if(o){row.old=o;ptr=o.pt;}}
+      // the day's own new portion counts as memorized only from the next day on — exactly what «اليوم»
+      // shows that morning, before anything is recorded
+      if(nx){for(let i=nx.a;i<=nx.b;i++)m[i]=1;news.push({ts:day,a:nx.a,b:nx.b});}
     }
     out.push(row);
   }
