@@ -501,3 +501,42 @@ html[dir="ltr"] .switch[aria-checked="true"] .sw-knob{transform:translateX(24px)
 /* dialog title rows: the title gives way (wraps) before the three 46px buttons can push the row sideways,
    whatever font is in use */
 .rep-top>:not(button){min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+
+/* ---------- mushaf view ---------- */
+.msh-in{gap:8px}
+.msh .rep-range{font-size:var(--fs-md,1rem)}
+.msh-tools{display:grid;gap:8px}
+.msh-modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.msh-row{display:flex;gap:8px}
+.msh-row .btn{flex:1 1 auto;min-width:0;width:auto;white-space:normal}
+.msh-row .msh-size{flex:0 0 52px;padding-inline:0}
+.msh-mark[aria-pressed="true"]{background:var(--tint-recent);border-color:var(--c-recent);color:var(--t-recent)}
+.msh-page{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;
+  font-family:'Amiri Quran','Amiri','Traditional Arabic','Noto Naskh Arabic',serif;font-size:1.5rem;line-height:2.25;color:var(--ink);overflow-wrap:break-word;-webkit-overflow-scrolling:touch}
+.msh-page[data-size="0"]{font-size:1.3rem}
+.msh-page[data-size="2"]{font-size:1.95rem}
+.msh-page:focus-visible{outline:3px solid var(--brand-500);outline-offset:2px}
+.msh-text{margin:0;text-align:justify;text-align-last:center}
+.msh-surah{font-family:'Aref Ruqaa',var(--font-quote);font-size:1.15em;font-weight:700;text-align:center;margin:10px 0 0;padding:6px 10px;border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface-2);line-height:1.8;color:var(--ink)}
+.msh-surah:first-child{margin-top:0}
+.msh-bsm{text-align:center;margin:2px 0 0}
+.msh-wait{font-family:var(--font-ui);font-size:var(--fs-sm);line-height:1.8;text-align:center;color:var(--text-2);margin:24px 0 12px}
+.ay{border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ay.hl{background:var(--tint-new)}
+.ay.err{text-decoration:underline wavy var(--c-recent);text-decoration-thickness:2px;text-underline-offset:.5em}
+.ay[role="button"]{cursor:pointer}
+.ay[role="button"]:focus-visible{outline:3px solid var(--brand-500);outline-offset:1px}
+/* hidden text keeps its place, so the page does not jump when a verse is revealed */
+.ay.veiled .ay-veil{background:repeating-linear-gradient(90deg,var(--line-strong) 0 6px,transparent 6px 12px) 0 62%/100% 2px no-repeat}
+.ay.veiled .ay-body{visibility:hidden}
+.ay-n{color:var(--t-new);white-space:nowrap}
+.msh-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.msh-nav .btn{min-width:0;white-space:normal}
+.msh-goto{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);color:var(--text-2);white-space:nowrap}
+.msh-goto label{margin:0}
+.msh-goto .field{width:4.2em;min-height:44px;text-align:center;padding:6px}
+.msh-credit{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line);text-align:center;font-family:var(--font-ui);font-size:var(--fs-xs);line-height:1.7}
+@media (min-width:521px){dialog.rep.msh{width:min(100vw,640px);height:min(100dvh,900px)}}
+/* the mushaf's button rows never push the dialog sideways, whatever the font or language */
+.msh-row .btn,.msh-nav .btn{overflow-wrap:anywhere;padding-inline:8px}
+.msh-goto{min-width:0;flex-wrap:wrap;justify-content:center}

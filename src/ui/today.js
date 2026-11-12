@@ -1,3 +1,4 @@
+import {mushafButton} from './mushaf.js';
 import {PAGES, pageStart, pageEnd, juzA, juzB} from '../data/quran.js';
 import {L, LOC, T, locText, fmt, pct, verses, pages, pagesRange, saText, rangeText, pagesText, scopeText, goalText, totalsLine, expectText, relDay} from '../i18n/index.js';
 import {dayGap, DAY, startOfDay} from '../core/time.js';
@@ -99,6 +100,7 @@ export function renderToday(){
       holdButton(focus.btn,focus.onDone),
       h('div',{class:'hold-hint'},'اضغط بعد أن تنتهي · وإن أخطأت فاضغط «تراجع»'));
     if(focus.rep)card.append(h('button',{type:'button',class:'btn sec',style:'width:100%',on:{click:focus.rep}},'جلسة تكرار 🔁'));
+    {const mb=mushafButton(focus.ranges);if(mb)card.append(mb);}
     box.append(card);
   }else if(allDone){
     box.append(h('section',{class:'now alldone'+(ui.justDone?' just-done':'')},
@@ -156,6 +158,7 @@ export function renderToday(){
   // ===== «خريطة المصحف»: the 30 juz at a glance =====
   box.append(mushafStrip(m));
   if(effRole()==='student')box.append(h('button',{type:'button',class:'btn',on:{click:sendReport}},'📤 أرسل تقريري للمعلم'));
+  {const mb=mushafButton(null,'📖 المصحف');if(mb)box.append(mb);}
   box.append(h('button',{type:'button',class:'btn ghost',on:{click:()=>{showTab('plan');const c=$('sched');if(c)c.scrollIntoView({block:'start'});}}},'📅 جدولي للأسبوع والأسبوعين القادمين'));
   box.append(h('p',{class:'small muted',style:'text-align:center;margin:0'},rvm?'راجعت مقدارًا مختلفًا؟ ':'حفظت مقدارًا مختلفًا؟ ',h('button',{type:'button',class:'link',on:{click:()=>showTab('log')}},'سجّله يدويًا')));
 }

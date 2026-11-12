@@ -101,7 +101,7 @@ export function init(){
   document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',goHome));
   document.querySelectorAll('.dlg-back[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
   if(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal){const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){const r=sm.apply(this,arguments);updateBack();return r;};}
-  document.addEventListener('close',()=>updateBack(),true);
+  document.addEventListener('close',()=>{const t=$('toast');if(t&&t.parentNode!==document.body&&!t.closest('dialog[open]'))document.body.append(t);updateBack();},true);
   $('langBtn').addEventListener('click',()=>{setLang(EN()?'ar':'en');showTab(state.tab);save();});
   document.addEventListener('visibilitychange',refreshIfVisible);
   window.addEventListener('focus',refreshIfVisible);

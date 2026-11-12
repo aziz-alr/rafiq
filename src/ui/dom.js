@@ -21,6 +21,8 @@ export let pendingUndo=null;
 // err=true: problem the user must read (stays 6s, red); undo: offers «تراجع» for 6s
 export function toast(msg,undo,err){
   const el=$('toast'),b=$('toastUndo');
+  // a modal dialog covers the rest of the page, so the message (and its «تراجع») must live inside it
+  const host=document.querySelector('dialog[open]')||document.body;if(el.parentNode!==host)host.append(el);
   $('toastMsg').textContent=(undo?'✓ ':'')+T(msg)+(undo?T(' · تلقائيًا'):'');pendingUndo=undo||null;b.hidden=!undo;
   el.classList.toggle('err',!!err);el.setAttribute('role',err?'alert':'status');
   el.classList.add('show');clearTimeout(tt);

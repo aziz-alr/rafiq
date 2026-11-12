@@ -8,9 +8,10 @@ import {init as initBackup} from './ui/backup.js';
 import {init as initHalaqa} from './ui/halaqa.js';
 import {setLang,init as initLang} from './ui/lang.js';
 import {initPwa} from './ui/pwa.js';
+import {init as initMushaf} from './ui/mushaf.js';
 
 onStorageError(()=>toast('تعذّر الحفظ على هذا الجهاز؛ قد تضيع بياناتك عند إغلاق الصفحة',null,true));
-initDom();initNav();initLog();initRep();initBackup();initHalaqa();initLang();
+initDom();initNav();initLog();initRep();initBackup();initHalaqa();initMushaf();initLang();
 startLog();
 setLang(state.lang);
 showTab(state.tab);

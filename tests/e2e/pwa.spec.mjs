@@ -38,6 +38,11 @@ test('W2 after the first visit the app opens and works with no connection, and n
   // fonts come from the app itself
   await page.evaluate(()=>document.fonts.ready);
   expect(await page.evaluate(()=>document.fonts.check("700 16px Cairo",'حفظ')&&document.fonts.check("16px Amiri",'حفظ'))).toBe(true);
+  // the mushaf opens offline too: its text and font were stored with the app
+  await page.click('#tab-today');await page.locator('#todayBody .msh-open').first().click();
+  await expect(page.locator('#mshPage .ay').first()).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  expect(await page.evaluate(()=>document.fonts.check('24px "Amiri Quran"','ٱلْمُلْكُ'))).toBe(true);
   expect(outside,'requests to other hosts').toEqual([]);
   await context.setOffline(false);
 });

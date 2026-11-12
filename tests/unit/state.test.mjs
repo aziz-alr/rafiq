@@ -75,3 +75,9 @@ test('«يومي يبدأ الساعة…»: before that hour still belongs to t
   setDayStart(99);assert.equal(startOfDay(d),new Date(2026,9,18,0,0).getTime(),'invalid hour falls back to midnight');
   setDayStart(0);
 });
+
+test('mistake marks: one per verse, invalid ones dropped, kept through save and load',()=>{
+  const s=cleanState({mistakes:[{v:5,at:9},{v:5,at:10},{v:-1},{v:6236},{v:'x'},null,{v:7}],settings:{mushafSize:9},mushafPage:700});
+  assert.deepEqual(s.mistakes,[{v:5,at:9},{v:7,at:0}]);assert.equal(s.settings.mushafSize,1);assert.equal(s.mushafPage,0);
+  assert.deepEqual(cleanState(JSON.parse(JSON.stringify(s))).mistakes,s.mistakes);
+});

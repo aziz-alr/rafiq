@@ -1,6 +1,6 @@
 # سجل اختبارات «رفيق حفظ القرآن»
 
-**الإصدار المختبَر:** 2.0.0-005aee686f  
+**الإصدار المختبَر:** 2.0.0-b110987794  
 **إعادة التشغيل:** `npm test` — أو `node tools/test-log.mjs` لإعادة توليد هذا الملف من النتائج الفعلية.
 
 > هذا الملف يُولَّد آليًا من نتائج التشغيل، لا يُكتب باليد. كل الاختبارات آلية: المنطق في Node، والواجهة في متصفح
@@ -12,9 +12,9 @@
 | المجموعة | النوع | النتيجة |
 |---|---|---|
 | مطابقة البيانات القرآنية | آلي — مقارنة كاملة مع quran-meta | ✅ صفر اختلاف (١٠٦٢ موضعًا) |
-| اختبارات الوحدات (المنطق) | آلي — Node | 27 من 27 ناجحة |
-| الواجهة — `app` | آلي — Chromium | 144 ناجحة، 0 فاشلة، 2 لا تنطبق |
-| الواجهة — `single` | آلي — Chromium | 135 ناجحة، 0 فاشلة، 1 لا تنطبق |
+| اختبارات الوحدات (المنطق) | آلي — Node | 28 من 28 ناجحة |
+| الواجهة — `app` | آلي — Chromium | 159 ناجحة، 0 فاشلة، 3 لا تنطبق |
+| الواجهة — `single` | آلي — Chromium | 136 ناجحة، 0 فاشلة، 1 لا تنطبق |
 | الواجهة — `legacy` | آلي — Chromium | 89 ناجحة، 0 فاشلة، 3 فشل متوقَّع موثَّق |
 
 - `app`: التطبيق المبني (`dist/`) من خادم محلي. `single`: نسخة الملف الواحد المبنية. `legacy`: الملف الأصلي كما استُلم، وتُشغَّل عليه الاختبارات الموسومة `@base` فقط (السلوك الموجود فيه أصلًا).
@@ -58,6 +58,7 @@ Quran data: 0 differences (1062 positions compared with quran-meta 7.0.0)
 - ✅ reports: untrusted input is validated
 - ✅ message codes round-trip Arabic text and survive what messaging apps do to them
 - ✅ «يومي يبدأ الساعة…»: before that hour still belongs to the previous day
+- ✅ mistake marks: one per verse, invalid ones dropped, kept through save and load
 
 ## اختبارات الواجهة
 
@@ -139,6 +140,26 @@ Quran data: 0 differences (1062 positions compared with quran-meta 7.0.0)
 | M2 the strip also offers a backup file, and «لاحقًا» hides it for the day only @app-only | ✅ |  |  |
 | M3 nothing is restored without the user's consent, and a broken link is reported @app-only | ✅ |  |  |
 | M4 without a new address configured, the single file shows no strip | — | ✅ |  |
+
+### `mushaf.spec.mjs`
+| الاختبار | app | single | legacy |
+|---|---|---|---|
+| Q1 «افتح في المصحف» opens the page of today's portion with exactly its verses highlighted @app-only | ✅ |  |  |
+| Q2 every verse on screen is the source text, character for character (12 pages across the mushaf) @app-only | ✅ |  |  |
+| Q3 moving through the mushaf: next, previous, go to a page, arrow keys, and the ends @app-only | ✅ |  |  |
+| Q4 «إخفاء»: verses are hidden from eyes and screen readers until pressed; show all / hide all @app-only | ✅ |  |  |
+| Q5 «أوائل الآيات»: only the first two words show; the rest appears on press, and nothing is lost @app-only | ✅ |  |  |
+| Q6 marking mistakes: a press marks the verse, the mark is kept, travels in the backup, and can be undone @app-only | ✅ |  |  |
+| Q7 in a hidden mode with marking on: first press reveals, second press marks @app-only | ✅ |  |  |
+| Q8 back and home leave the mushaf; text size is remembered @app-only | ✅ |  |  |
+| Q8b home closes the mushaf and returns to «اليوم» @app-only | ✅ |  |  |
+| Q9 a text file that is not the verified one is refused — nothing is shown @app-only | ✅ |  |  |
+| Q10 if the text cannot be fetched the reader is told why, and can retry @app-only | ✅ |  |  |
+| Q11 accessibility and layout of the mushaf — ar, light, 320px @app-only | ✅ |  |  |
+| Q11 accessibility and layout of the mushaf — ar, dark, 390px @app-only | ✅ |  |  |
+| Q11 accessibility and layout of the mushaf — en, light, 320px @app-only | ✅ |  |  |
+| Q11 accessibility and layout of the mushaf — en, dark, 1024px @app-only | ✅ |  |  |
+| Q0 the single-file edition does not offer the mushaf (it cannot carry the text) | — | ✅ |  |
 
 ### `navigation.spec.mjs`
 | الاختبار | app | single | legacy |

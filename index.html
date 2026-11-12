@@ -178,6 +178,17 @@
       <div class="mock" aria-hidden="true"><div class="mock-toast"><span>سُجّل حفظ اليوم</span><span class="mark" style="border:1.5px solid var(--toast-action);border-radius:9px;padding:6px 12px;color:var(--toast-action);font-weight:700">تراجع</span></div></div>
     </section>
 
+    <section id="guideMushaf" class="card">
+      <h2 style="margin-bottom:8px">📖 المصحف وأدوات التسميع</h2>
+      <ul class="hint" style="margin:0;padding-inline-start:18px;display:grid;gap:6px">
+        <li>من بطاقة «الآن» اضغط «📖 افتح في المصحف» لتفتح صفحة وردك، وآياته مظلَّلة.</li>
+        <li>«إخفاء» يحجب الآيات لتسمّع من حفظك ثم تضغط الآية لتتحقق، و«أوائل الآيات» يُبقي أول كل آية فقط.</li>
+        <li>«⚑ تعليم الأخطاء»: اضغط الآية التي أخطأت فيها لتعلّمها. العلامات تبقى على جهازك وتدخل في النسخة الاحتياطية.</li>
+        <li>هذه أدوات تعينك على اختبار نفسك؛ التطبيق لا يسمع تلاوتك ولا يحكم على حفظك.</li>
+        <li>نص المصحف من مشروع تنزيل (tanzil.net) برخصة CC BY 3.0، معروض كما هو دون تغيير، ويُتحقق من سلامته عند كل تحميل.</li>
+      </ul>
+    </section>
+
     <section id="guideHalaqa" class="card" hidden>
       <h2 style="margin-bottom:8px">الحلقة: بين الطالب والمعلم</h2>
       <ul class="hint" style="margin:0;padding-inline-start:18px;display:grid;gap:6px">
@@ -235,6 +246,35 @@
       <button type="button" class="link plain" id="repMinus">تراجع عن نقرة</button>
       <button type="button" class="link plain" id="repReset">البدء من الصفر</button>
     </div>
+  </div>
+</dialog>
+<dialog id="mshDlg" class="rep msh" aria-labelledby="mshTitle">
+  <div class="rep-in msh-in">
+    <div class="rep-top"><button type="button" class="dlg-back" data-close aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="dlg-back dlg-home" data-home aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button>
+      <div><div class="rep-k" id="mshLoc"></div><h2 class="rep-range" id="mshTitle"></h2></div>
+      <button type="button" class="rep-close" id="mshClose" aria-label="إغلاق المصحف">✕</button>
+    </div>
+    <div class="msh-tools">
+      <div class="seg msh-modes" role="radiogroup" aria-label="طريقة العرض" id="mshModes">
+        <button type="button" role="radio" data-mode="read">قراءة</button>
+        <button type="button" role="radio" data-mode="hide">إخفاء</button>
+        <button type="button" role="radio" data-mode="first">أوائل الآيات</button>
+      </div>
+      <div class="msh-row">
+        <button type="button" class="btn ghost msh-mark" id="mshMark" aria-pressed="false">⚑ تعليم الأخطاء</button>
+        <button type="button" class="btn ghost" id="mshAll" hidden>أظهر الكل</button>
+        <button type="button" class="btn ghost msh-size" id="mshSmaller" aria-label="أ− تصغير الخط">أ−</button>
+        <button type="button" class="btn ghost msh-size" id="mshBigger" aria-label="أ+ تكبير الخط">أ+</button>
+      </div>
+    </div>
+    <p class="hint" id="mshHint" role="status" style="margin:0"></p>
+    <div class="msh-page" id="mshPage" lang="ar" dir="rtl" tabindex="0" role="region" aria-label="نص الصفحة"></div>
+    <div class="msh-nav">
+      <button type="button" class="btn sec" id="mshPrev">السابقة</button>
+      <span class="msh-goto"><label for="mshGo">صفحة</label><input id="mshGo" class="field" type="text" inputmode="numeric" autocomplete="off" aria-describedby="mshOf"><span id="mshOf">من ٦٠٤</span></span>
+      <button type="button" class="btn sec" id="mshNext">التالية</button>
+    </div>
+    <p class="hint msh-credit" id="mshCredit"><span>نص المصحف من مشروع تنزيل</span> <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">tanzil.net</a> <span>(رخصة CC BY 3.0)، معروض كما هو دون أي تغيير. الصفحات بحدود مصحف المدينة، وتوزيع الأسطر قد يختلف عن المطبوع.</span></p>
   </div>
 </dialog>
 <input type="file" id="restoreFile" accept=".json,application/json" class="sr" style="position:fixed;left:0;top:0" tabindex="-1" aria-hidden="true">

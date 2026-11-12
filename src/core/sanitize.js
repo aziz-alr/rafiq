@@ -39,6 +39,14 @@ export function cleanLog(list){
   }
   return out;
 }
+export function cleanMistakes(list){
+  const seen=new Set(),out=[];
+  for(const m of Array.isArray(list)?list:[]){
+    if(!m||!isInt(m.v,0,TOTAL-1)||seen.has(m.v))continue;seen.add(m.v);
+    out.push({v:m.v,at:isInt(m.at,0,8.64e15)?m.at:0});if(out.length>=3000)break;
+  }
+  return out;
+}
 export function cleanState(s){
   if(!s||typeof s!=='object')s={};
   const out={
@@ -63,7 +71,10 @@ export function cleanState(s){
     reviewOnlyDay:isInt(s.reviewOnlyDay,0,8.64e15)?s.reviewOnlyDay:0,
     reciter:s.reciter==='minshawi'?'minshawi':'husary',
     ayahRep:[1,3,5].includes(s.ayahRep)?s.ayahRep:1,
-    savedAt:isInt(s.savedAt,0,8.64e15)?s.savedAt:0
+    savedAt:isInt(s.savedAt,0,8.64e15)?s.savedAt:0,
+    // verses the user marked as a mistake while self-testing in the mushaf (one mark per verse)
+    mistakes:cleanMistakes(s.mistakes),
+    mushafPage:isInt(s.mushafPage,1,PAGES)?s.mushafPage:0
   };
   // how the app is used: personal, a student in a halaqa, or its teacher. Someone who already has a plan
   // or a log from an older version is a personal user; a brand-new visitor chooses on the first screen.
@@ -76,7 +87,8 @@ export function cleanState(s){
     streak:st.streak===true,                               // the day counter is opt-in
     dayStart:isInt(st.dayStart,0,12)?st.dayStart:0,        // hour at which «today» begins
     remind:typeof st.remind==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(st.remind)?st.remind:'',
-    movedSeen:isInt(st.movedSeen,0,8.64e15)?st.movedSeen:0
+    movedSeen:isInt(st.movedSeen,0,8.64e15)?st.movedSeen:0,
+    mushafSize:isInt(st.mushafSize,0,2)?st.mushafSize:1      // text size in the mushaf view
   };
   return out;
 }

@@ -15,7 +15,7 @@ export async function getDownloads(){
 }
 export function backupData(){
   return{app:'rafiq-hifz',version:1,exportedAt:new Date().toISOString(),streakDays:streakInfo().n,plan:state.plan,revPtr:state.revPtr,log:state.log,role:state.role,profile:state.profile,sid:state.sid,students:state.students,
-    weak:state.weak,notes:state.notes,settings:state.settings};   // optional keys; older versions ignore them
+    weak:state.weak,notes:state.notes,settings:state.settings,mistakes:state.mistakes};   // optional keys; older versions ignore them
 }
 export async function exportBackup(){
   const d=new Date(),stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -41,7 +41,7 @@ export async function restoreObject(obj,what){
   if(!obj||typeof obj!=='object'||(obj.app!=null&&obj.app!=='rafiq-hifz')){toast('هذا الملف ليس نسخة من رفيق حفظ القرآن',null,true);return false;}
   if(obj.kind==='report'){toast('هذا تقرير طالب وليس نسخة احتياطية؛ أضِفه من «حلقتي»',null,true);return false;}
   const next=cleanState({...state,plan:obj.plan,revPtr:obj.revPtr,log:obj.log,tab:'today',rep:null,backSeen:0,
-    role:obj.role??state.role,profile:obj.profile??state.profile,sid:obj.sid??state.sid,students:obj.students??state.students,weak:obj.weak??state.weak,notes:obj.notes??state.notes,
+    role:obj.role??state.role,profile:obj.profile??state.profile,sid:obj.sid??state.sid,students:obj.students??state.students,weak:obj.weak??state.weak,notes:obj.notes??state.notes,mistakes:obj.mistakes??state.mistakes,
     // a backup from an older version has no settings: «الحلقات» then follows the restored role and students
     settings:obj.settings??{...state.settings,halaqa:undefined}});
   if(!next.plan&&!next.log.length&&!next.students.length){toast('لم أجد في الملف خطة أو سجلًا صالحًا',null,true);return false;}
