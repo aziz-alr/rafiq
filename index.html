@@ -202,7 +202,7 @@
     <section class="card">
       <h2 style="margin-bottom:8px">🔒 خصوصيتك وبياناتك</h2>
       <ul class="hint" style="margin:0;padding-inline-start:18px;display:grid;gap:4px">
-        <li><span>سجلك وخطتك محفوظان في متصفحك على هذا الجهاز فقط، ولا يُرسلان إلى أي خادم، ولا يوجد تتبع أو إعلانات.</span> <span><!--single:fonts-->الخطوط محفوظة داخل التطبيق.<!--/single:fonts--></span> <span>التلاوات تُحمَّل من موقع everyayah.com عند تشغيلها فقط.</span></li>
+        <li><span>سجلك وخطتك محفوظان في متصفحك على هذا الجهاز فقط، ولا يُرسلان إلى أي خادم، ولا يوجد تتبع أو إعلانات.</span> <span><!--single:fonts-->الخطوط محفوظة داخل التطبيق.<!--/single:fonts--></span> <span>التلاوات يجلبها جهازك من موقع everyayah.com عند تشغيلها، أو حين تختار تنزيلها لتبقى على جهازك.</span></li>
         <li>استخدم الجهاز والمتصفح نفسيهما كل يوم. ومسح بيانات المتصفح يحذف سجلك.</li>
         <li>احتفظ بنسخة احتياطية من «خطتي». ملف النسخة يحتوي سجلك، فاحفظه في مكان آمن.</li>
       </ul>
@@ -226,12 +226,26 @@
     <div class="rec" id="recBox">
       <div class="rec-row">
         <label for="recReciter" class="sr">القارئ</label>
-        <select id="recReciter" class="field rec-sel"><option value="husary">الحصري</option><option value="minshawi">المنشاوي</option></select>
+        <select id="recReciter" class="field rec-sel"><option value="husary">الحصري (مرتّل)</option><option value="husary_muallim">الحصري (المعلّم)</option><option value="minshawi">المنشاوي (مرتّل)</option><option value="minshawi_muallim">المنشاوي (المعلّم)</option></select>
         <label for="recPer" class="sr">تكرار كل آية</label>
-        <select id="recPer" class="field rec-sel"><option value="1">كل آية مرة</option><option value="3">كل آية ٣ مرات</option><option value="5">كل آية ٥ مرات</option></select>
+        <select id="recPer" class="field rec-sel"><option value="1">كل آية مرة</option><option value="2">كل آية مرتين</option><option value="3">كل آية ٣ مرات</option><option value="5">كل آية ٥ مرات</option><option value="7">كل آية ٧ مرات</option><option value="10">كل آية ١٠ مرات</option></select>
+      </div>
+      <div class="rec-row">
+        <label for="recGap" class="sr">فاصل للترديد بعد كل آية</label>
+        <select id="recGap" class="field rec-sel"><option value="0">بلا فاصل للترديد</option><option value="1">فاصل بقدر الآية</option><option value="2">فاصل ضعف الآية</option></select>
+        <label for="recRate" class="sr">سرعة التلاوة</label>
+        <select id="recRate" class="field rec-sel"><option value="0.75">سرعة ٠٫٧٥×</option><option value="1">السرعة العادية</option><option value="1.25">سرعة ١٫٢٥×</option><option value="1.5">سرعة ١٫٥×</option></select>
       </div>
       <button type="button" class="btn sec rec-play" id="recPlay" aria-pressed="false">▶ استمع وردّد مع القارئ</button>
       <p class="hint rec-status" id="recStatus" role="status" style="margin:0;text-align:center"></p>
+      <div class="rec-dl" id="recDlBox" hidden>
+        <div class="rec-row">
+          <label for="recDlScope" class="sr">ما الذي يُنزَّل</label>
+          <select id="recDlScope" class="field rec-sel"><option value="portion">هذا المقطع</option><option value="surah">السورة كاملة</option><option value="juz">الجزء كاملًا</option></select>
+          <button type="button" class="btn ghost rec-dlbtn" id="recDl">⬇ نزّل للاستماع دون إنترنت</button>
+        </div>
+        <p class="hint" id="recDlStatus" role="status" style="margin:0;text-align:center"></p>
+      </div>
     </div>
     <button type="button" class="rep-tap" id="repTap" aria-describedby="repHint">
       <span class="rep-ring">

@@ -19,6 +19,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Lint (no undefined names)
+        run: npm run lint
       - run: npm run build
       - name: Quran data — full comparison with quran-meta (must be 0 differences)
         run: npm run test:data

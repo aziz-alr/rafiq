@@ -540,3 +540,11 @@ html[dir="ltr"] .switch[aria-checked="true"] .sw-knob{transform:translateX(24px)
 /* the mushaf's button rows never push the dialog sideways, whatever the font or language */
 .msh-row .btn,.msh-nav .btn{overflow-wrap:anywhere;padding-inline:8px}
 .msh-goto{min-width:0;flex-wrap:wrap;justify-content:center}
+
+/* ---------- recitation: download row ---------- */
+.rec-dl{display:grid;gap:6px}
+.rec-dlbtn{min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere;padding-inline:8px;min-height:46px}
+/* the session now has more controls: the ring gives way a little and the dialog scrolls rather than overlap */
+.rep-in{overflow-y:auto}
+.rep-tap{flex:1 0 auto;min-height:0;padding:8px 0}
+.rep-ring{width:min(64vw,260px,36dvh)}

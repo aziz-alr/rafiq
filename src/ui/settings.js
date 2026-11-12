@@ -1,6 +1,7 @@
 // «الإعدادات» card (inside «خطتي»): optional features, all off unless the user turns them on.
-import {L,T,EN,fmt} from '../i18n/index.js';
-import {h, toast} from './dom.js';
+import {L,T,EN,fmt,verses} from '../i18n/index.js';
+import {canDownload,storedCount,clearStored} from './rep.js';
+import {h, toast, askConfirm} from './dom.js';
 import {state, listSnapshots, readSnapshot} from '../core/store.js';
 import {setDayStart} from '../core/time.js';
 import {renderAll,showTab} from './nav.js';
@@ -81,6 +82,14 @@ export function settingsCard(){
       h('div',{class:'btn-row'},pick,h('button',{type:'button',class:'btn ghost',id:'snapRestore',on:{click:async()=>{
         const st=await readSnapshot(pick.value);if(!st){toast('تعذّرت قراءة هذه اللقطة',null,true);return;}
         await restoreObject({app:'rafiq-hifz',...st},'snapshot');}}},'استرجاع'))));
+  }
+  // 7) recitations stored on this device
+  if(canDownload()&&storedCount()>0){
+    card.append(h('div',{class:'set-row col',id:'setAudio'},h('div',{class:'set-t'},h('span',{class:'set-l'},'التلاوات المنزَّلة'),
+      h('p',{class:'hint'},L(`على جهازك تلاوة ${verses(storedCount())} للاستماع دون إنترنت.`,`Recitation of ${verses(storedCount())} is stored on your device for offline listening.`))),
+      h('button',{type:'button',class:'btn ghost',id:'audioClear',on:{click:async()=>{
+        if(!await askConfirm('ستُحذف التلاوات المنزَّلة من هذا الجهاز. يمكنك تنزيلها مرة أخرى متى شئت. متابعة؟','حذف التلاوات'))return;
+        await clearStored();renderAll();toast('حُذفت التلاوات المنزَّلة');}}},'حذف التلاوات المنزَّلة')));
   }
   card.append(h('p',{class:'hint',style:'margin-top:12px;text-align:center'},'الإصدار ',h('bdi',{dir:'ltr'},VERSION)));
   return card;

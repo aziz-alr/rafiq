@@ -69,8 +69,10 @@ export function cleanState(s){
     lastBackup:isInt(s.lastBackup,0,8.64e15)?s.lastBackup:0,
     backupNag:isInt(s.backupNag,0,8.64e15)?s.backupNag:0,
     reviewOnlyDay:isInt(s.reviewOnlyDay,0,8.64e15)?s.reviewOnlyDay:0,
-    reciter:s.reciter==='minshawi'?'minshawi':'husary',
-    ayahRep:[1,3,5].includes(s.ayahRep)?s.ayahRep:1,
+    reciter:['husary','husary_muallim','minshawi','minshawi_muallim'].includes(s.reciter)?s.reciter:'husary',
+    ayahRep:[1,2,3,5,7,10].includes(s.ayahRep)?s.ayahRep:1,
+    recGap:[0,1,2].includes(s.recGap)?s.recGap:0,              // pause after each verse: none, the verse's length, or twice that
+    recRate:[0.75,1,1.25,1.5].includes(s.recRate)?s.recRate:1,  // playback speed
     savedAt:isInt(s.savedAt,0,8.64e15)?s.savedAt:0,
     // verses the user marked as a mistake while self-testing in the mushaf (one mark per verse)
     mistakes:cleanMistakes(s.mistakes),

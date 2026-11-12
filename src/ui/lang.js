@@ -24,7 +24,7 @@ export function setLang(l){
   document.title=L('رفيق حفظ القرآن','Quran Hifz Companion');
   const b=$('langBtn');b.textContent=EN()?'عربي':'EN';b.lang=EN()?'ar':'en';b.setAttribute('aria-label',EN()?'عربي — التبديل إلى العربية':'EN — Switch to English');
   applyStatic();fillSurahs();
-  document.querySelectorAll('#recReciter option,#recPer option').forEach(o=>{o.dataset.ar=o.dataset.ar||o.textContent;o.textContent=T(o.dataset.ar);});
+  document.querySelectorAll('#recReciter option,#recPer option,#recGap option,#recRate option,#recDlScope option').forEach(o=>{o.dataset.ar=o.dataset.ar||o.textContent;o.textContent=T(o.dataset.ar);});
   $('logBody').dataset.sig='';
 }
 

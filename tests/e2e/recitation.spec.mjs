@@ -213,13 +213,14 @@ test('recitation — failure message inside claude.ai',async({page,target})=>{
   await expect(page.locator('#repNum')).toHaveText('١');
   await noErrors(page);
 });
-test('recitation — failure message when offline',async({page,target,context})=>{
+test('recitation — failure message when offline',async({page,target,context,kind})=>{
   const asked=await session(page,target);
   await context.setOffline(true);
   expect(await page.evaluate(()=>navigator.onLine)).toBe(false);
   await play(page);
   await failAudio(page,2);
-  await expect(status(page)).toHaveText('لا يوجد اتصال بالإنترنت، والتلاوة تحتاج اتصالًا.'+MANUAL);
+  // the app can store recitations on the device, so it says how; the single file can only stream
+  await expect(status(page)).toHaveText((kind==='app'?'لا يوجد اتصال بالإنترنت، وهذه الآية غير منزَّلة على جهازك. نزّل المقطع وأنت متصل لتسمعه دون إنترنت.':'لا يوجد اتصال بالإنترنت، والتلاوة تحتاج اتصالًا.')+MANUAL);
   expect(asked).toEqual([]);
 });
 test('recitation — failure message when the browser blocks sound',async({page,target})=>{

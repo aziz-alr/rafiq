@@ -81,3 +81,12 @@ test('mistake marks: one per verse, invalid ones dropped, kept through save and 
   assert.deepEqual(s.mistakes,[{v:5,at:9},{v:7,at:0}]);assert.equal(s.settings.mushafSize,1);assert.equal(s.mushafPage,0);
   assert.deepEqual(cleanState(JSON.parse(JSON.stringify(s))).mistakes,s.mistakes);
 });
+
+test('recitation settings: four reciters, repeat counts, pause and speed — anything else falls back to the defaults',()=>{
+  const ok=cleanState({reciter:'minshawi_muallim',ayahRep:7,recGap:2,recRate:1.25});
+  assert.deepEqual([ok.reciter,ok.ayahRep,ok.recGap,ok.recRate],['minshawi_muallim',7,2,1.25]);
+  const bad=cleanState({reciter:'someone',ayahRep:4,recGap:9,recRate:3});
+  assert.deepEqual([bad.reciter,bad.ayahRep,bad.recGap,bad.recRate],['husary',1,0,1]);
+  // what the old single file stored still loads unchanged
+  const old=cleanState({reciter:'minshawi',ayahRep:5});assert.deepEqual([old.reciter,old.ayahRep,old.recGap,old.recRate],['minshawi',5,0,1]);
+});

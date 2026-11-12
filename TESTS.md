@@ -1,6 +1,6 @@
 # سجل اختبارات «رفيق حفظ القرآن»
 
-**الإصدار المختبَر:** 2.0.0-b110987794  
+**الإصدار المختبَر:** 2.0.0-16552ae70e  
 **إعادة التشغيل:** `npm test` — أو `node tools/test-log.mjs` لإعادة توليد هذا الملف من النتائج الفعلية.
 
 > هذا الملف يُولَّد آليًا من نتائج التشغيل، لا يُكتب باليد. كل الاختبارات آلية: المنطق في Node، والواجهة في متصفح
@@ -12,9 +12,9 @@
 | المجموعة | النوع | النتيجة |
 |---|---|---|
 | مطابقة البيانات القرآنية | آلي — مقارنة كاملة مع quran-meta | ✅ صفر اختلاف (١٠٦٢ موضعًا) |
-| اختبارات الوحدات (المنطق) | آلي — Node | 28 من 28 ناجحة |
-| الواجهة — `app` | آلي — Chromium | 159 ناجحة، 0 فاشلة، 3 لا تنطبق |
-| الواجهة — `single` | آلي — Chromium | 136 ناجحة، 0 فاشلة، 1 لا تنطبق |
+| اختبارات الوحدات (المنطق) | آلي — Node | 29 من 29 ناجحة |
+| الواجهة — `app` | آلي — Chromium | 168 ناجحة، 0 فاشلة، 4 لا تنطبق |
+| الواجهة — `single` | آلي — Chromium | 142 ناجحة، 0 فاشلة، 1 لا تنطبق |
 | الواجهة — `legacy` | آلي — Chromium | 89 ناجحة، 0 فاشلة، 3 فشل متوقَّع موثَّق |
 
 - `app`: التطبيق المبني (`dist/`) من خادم محلي. `single`: نسخة الملف الواحد المبنية. `legacy`: الملف الأصلي كما استُلم، وتُشغَّل عليه الاختبارات الموسومة `@base` فقط (السلوك الموجود فيه أصلًا).
@@ -59,6 +59,7 @@ Quran data: 0 differences (1062 positions compared with quran-meta 7.0.0)
 - ✅ message codes round-trip Arabic text and survive what messaging apps do to them
 - ✅ «يومي يبدأ الساعة…»: before that hour still belongs to the previous day
 - ✅ mistake marks: one per verse, invalid ones dropped, kept through save and load
+- ✅ recitation settings: four reciters, repeat counts, pause and speed — anything else falls back to the defaults
 
 ## اختبارات الواجهة
 
@@ -175,6 +176,20 @@ Quran data: 0 differences (1062 positions compared with quran-meta 7.0.0)
 | W1 manifest is installable: name, standalone, scope, and icons of the declared sizes @app-only | ✅ |  |  |
 | W2 after the first visit the app opens and works with no connection, and never calls another server @app-only | ✅ |  |  |
 | W3 an update waits for the user: nothing reloads by itself, and the data is intact afterwards @app-only | ✅ |  |  |
+
+### `recitation-plus.spec.mjs`
+| الاختبار | app | single | legacy |
+|---|---|---|---|
+| R7 «نزّل» stores the portion on the device; it then plays with no connection @app-only | ✅ |  |  |
+| R8 the whole surah or the whole juz can be chosen; what is already stored is not fetched again @app-only | ✅ |  |  |
+| R9 files that fail are reported honestly, and a second press finishes the job @app-only | ✅ |  |  |
+| R10 «الإعدادات» shows how much is stored and deletes it on request @app-only | ✅ |  |  |
+| R1 four recitations: Al-Husary and Al-Minshawi, murattal and teaching — each from its own folder | ✅ | ✅ |  |
+| R2 a verse can be repeated 2, 7 or 10 times before moving on | ✅ | ✅ |  |
+| R3 «فاصل للترديد»: after each verse a silence as long as the verse (or twice), then the reciter continues | ✅ | ✅ |  |
+| R4 speed: the reciter slows down or speeds up; the pause to repeat keeps its real length | ✅ | ✅ |  |
+| R5 lock screen and headset: verse and reciter are shown; pause, resume, next and previous work | ✅ | ✅ |  |
+| R6 the single-file edition streams only: no download controls | — | ✅ |  |
 
 ### `recitation.spec.mjs`
 | الاختبار | app | single | legacy |
