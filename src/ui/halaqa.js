@@ -1,3 +1,4 @@
+import {runs} from '../core/review.js';
 import {SITE_URL} from '../config.js';
 import {EN, L, LOC, T, fmt, pct, unit, cnt, verses, pages, perWeek, pagesRange, saText, rangeText, reviewText, scopeText, goalText, amountText, DAY_FMT, relDay} from '../i18n/index.js';
 import {dayGap, DAY, startOfDay} from '../core/time.js';
@@ -61,7 +62,7 @@ export async function sendReport(){
   const r=buildReport(),tt=todayTotals(),p=state.plan,d=new Date();
   const week=r.days.filter(x=>x.n.length).length,weekR=r.days.filter(x=>x.r.length).length;
   const rng=list=>list.map(([a,b])=>rangeText(a,b)).join(L('، ',', '));
-  const revParts=[tt.recentRanges.length?rng(tt.recentRanges):'',tt.revPages?(tt.pageRev.length===1?pagesRange(tt.pageRev[0].pf,tt.pageRev[0].pt):pagesRange(tt.pageRev[0].pf,tt.pageRev[tt.pageRev.length-1].pt))+' ('+pages(tt.revPages)+')':''].filter(Boolean).join(' + ');
+  const revParts=[tt.recentRanges.length?rng(tt.recentRanges):'',tt.revPages?runs(tt.pageRev.flatMap(e=>{const l=[];for(let q=e.pf;q<=e.pt;q++)l.push(q);return l;})).map(([a,b])=>pagesRange(a,b)).join(L('، ',', '))+' ('+pages(tt.revPages)+')':''].filter(Boolean).join(' + ');
   const lines=[
     L(`📖 *تقرير ${r.name}*`,`📖 *${r.name}'s report*`)+(r.halaqa?' · '+r.halaqa:''),
     '📅 '+d.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}),

@@ -33,9 +33,17 @@ export function cleanLog(list){
     const r={id:0,ts:Number.isFinite(e.ts)&&e.ts>0?e.ts:Date.now(),k:e.k,a:e.a,b:e.b,t:e.t==='r'?'r':'n'};
     if(e.k==='p'){if(!isInt(e.pf,1,PAGES)||!isInt(e.pt,e.pf,PAGES)||pageStart(e.pf)!==e.a||pageEnd(e.pt)!==e.b)continue;r.pf=e.pf;r.pt=e.pt;}
     else if(e.k==='v'&&sa(e.a)[0]!==sa(e.b)[0])continue;
-    if(['new','extra','recent','old','oldx'].includes(e.task))r.task=e.task;
+    if(['new','extra','recent','old','oldx','oldp'].includes(e.task))r.task=e.task;
     if(Number.isSafeInteger(e.grp)&&e.grp>0)r.grp=e.grp;
     let id=Number.isSafeInteger(e.id)&&e.id>0?e.id:r.ts;while(ids.has(id))id++;ids.add(id);r.id=id;out.push(r);
+  }
+  return out;
+}
+export function cleanRatings(o){
+  const out={};
+  if(o&&typeof o==='object'&&!Array.isArray(o))for(const[k,v]of Object.entries(o)){
+    const q=Number(k);if(!isInt(q,1,PAGES)||!v||![1,2,3].includes(v.r))continue;
+    out[q]={r:v.r,at:isInt(v.at,0,8.64e15)?v.at:0};
   }
   return out;
 }
@@ -76,6 +84,9 @@ export function cleanState(s){
     savedAt:isInt(s.savedAt,0,8.64e15)?s.savedAt:0,
     // verses the user marked as a mistake while self-testing in the mushaf (one mark per verse)
     mistakes:cleanMistakes(s.mistakes),
+    // the user's own rating of each page after reviewing it: {page:{r:3 متقن | 2 متوسط | 1 ضعيف, at}}
+    ratings:cleanRatings(s.ratings),
+    rateSkip:isInt(s.rateSkip,0,8.64e15)?s.rateSkip:0,
     mushafPage:isInt(s.mushafPage,1,PAGES)?s.mushafPage:0
   };
   // how the app is used: personal, a student in a halaqa, or its teacher. Someone who already has a plan

@@ -1,3 +1,5 @@
+import {prioText} from './today.js';
+import {healthCard} from './health.js';
 import {settingsCard} from './settings.js';
 import {roleCard, studentCard} from './halaqa.js';
 import {effRole} from '../core/store.js';
@@ -37,7 +39,7 @@ export function scheduleCard(p){
   const study=rows.filter(r=>!r.rest);
   const newRanges=study.flatMap(r=>r.news);
   const nVerses=newRanges.reduce((s,r)=>s+r.b-r.a+1,0);
-  const revPages=study.reduce((s,r)=>s+(r.old?r.old.pt-r.old.pf+1:0),0);
+  const revPages=study.reduce((s,r)=>s+(r.old?r.old.pt-r.old.pf+1:0)+(r.extra?r.extra.length:0),0);
   const restNames=restDaysOf(p).map(i=>dayName(i));
   const card=h('section',{class:'card',id:'sched'},
     h('div',{class:'row-between',style:'margin-bottom:12px'},h('h2',null,'جدولي القادم'),
@@ -58,7 +60,7 @@ export function scheduleCard(p){
       if(r.news.length)item.append(h('div',{class:'sd-line'},h('i',{class:'dot',style:'background:var(--c-new)'}),h('span',null,(r.doneNew?'✓ ':'')+T('حفظ: '),h('b',null,r.news.map(x=>rangeText(x.a,x.b)).join(L('، ',', '))))));
       else if(r.goalDone)item.append(h('div',{class:'sd-line'},h('i',{class:'dot',style:'background:var(--c-new)'}),'🎉 أتممت هدف الحفظ'));
       if(r.recent.length)item.append(h('div',{class:'sd-line'},h('i',{class:'dot',style:'background:var(--c-recent)'}),h('span',null,'مراجعة الجديد: ',r.recent.map(([a,b])=>rangeText(a,b)).join(L('، ',', ')))));
-      if(r.old)item.append(h('div',{class:'sd-line'},h('i',{class:'dot',style:'background:var(--c-old)'}),h('span',null,(r.doneOld?'✓ ':'')+T(p.mode==='review'?'ورد التثبيت: ':'مراجعة السابق: '),pagesRange(r.old.pf,r.old.pt),h('span',{class:'muted small'},' ('+saText(pageStart(r.old.pf))+' – '+saText(pageEnd(r.old.pt))+')'))));
+      if(r.old)item.append(h('div',{class:'sd-line'},h('i',{class:'dot',style:'background:var(--c-old)'}),h('span',null,(r.doneOld?'✓ ':'')+T(p.mode==='review'?'ورد التثبيت: ':'مراجعة السابق: '),pagesRange(r.old.pf,r.old.pt),h('span',{class:'muted small'},' ('+saText(pageStart(r.old.pf))+' – '+saText(pageEnd(r.old.pt))+')'),r.extra&&r.extra.length?h('span',{class:'sd-x'},T(' + للتثبيت: ')+prioText(r.extra)):null)));
     }
     list.append(item);
   }
@@ -104,6 +106,7 @@ export function renderPlan(){
   try{renderPlanInner(box);}finally{
     if(ui.planTarget!=='student'){
       if(effRole()==='student')box.append(studentCard());
+      if(state.plan&&!ui.planEditing)box.append(healthCard());
       box.append(backupCard());
       box.append(settingsCard());
       if(state.settings.halaqa)box.append(roleCard());

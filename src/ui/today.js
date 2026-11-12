@@ -3,7 +3,9 @@ import {PAGES, pageStart, pageEnd, juzA, juzB} from '../data/quran.js';
 import {L, LOC, T, locText, fmt, pct, verses, pages, pagesRange, saText, rangeText, pagesText, scopeText, goalText, totalsLine, expectText, relDay} from '../i18n/index.js';
 import {dayGap, DAY, startOfDay} from '../core/time.js';
 import {$, h, toast, locked} from './dom.js';
-import {newId, memo, countIn, pageFull, nextNew, mergeRanges, recentRanges, oldReview, memSpan, cycleStats, goalStats, doneToday} from '../core/plan.js';
+import {newId, memo, countIn, pageFull, nextNew, mergeRanges, recentRanges, oldReview, memSpan, cycleStats, goalStats, doneToday, loggedNew} from '../core/plan.js';
+import {pagesInfo, planOld, runs} from '../core/review.js';
+import {unit, EN} from '../i18n/index.js';
 import {showTab, progressBar, renderAll} from './nav.js';
 import {openRep} from './rep.js';
 import {exportBackup} from './backup.js';
@@ -58,7 +60,11 @@ export function renderToday(){
   const reviewOnly=state.reviewOnlyDay===startOfDay();
   const doneNew=rvm?null:doneToday('new'),nx=rvm||(reviewOnly&&!doneNew)?null:nextNew(p,m);
   const rec=rvm?[]:recentRanges(),recDone=rvm?null:doneToday('recent');
-  const old=oldReview(p,m),oldDone=doneToday('old');
+  // the old review of the day: the cycle part plus the few pages that ask for attention (core/review.js).
+  // Once it is recorded, `old` is the next cycle portion, offered only if the user asks for more.
+  const oldDone=doneToday('old'),planned=oldDone?null:planOld(p,m,state.revPtr,loggedNew(),startOfDay(),pagesInfo(state));
+  const old=oldDone?oldReview(p,m):planned.cycle;
+  const prio=oldDone?state.log.filter(e=>e.grp===oldDone.grp&&e.task==='oldp').flatMap(e=>{const l=[];for(let q=e.pf;q<=e.pt;q++)l.push({q});return l;}):planned.extra;
   const items=[];
   if(!rvm&&(nx||doneNew)){
     const a=doneNew?doneNew.a:nx.a,b=doneNew?doneNew.b:nx.b;
@@ -76,7 +82,8 @@ export function renderToday(){
     const ox=state.log.filter(e=>e.task==='oldx'&&e.ts>=startOfDay()).sort((x,y)=>x.ts-y.ts);
     items.push({key:'old',kind:rvm?'ورد التثبيت':'مراجعة المحفوظ',color:'var(--c-old)',done:!!oldDone,range:pagesRange(pf,pt),
       meta:(([x,y])=>rangeText(x,y))(memSpan(m,pf,pt)),loc:locText(pageStart(pf)),extra:ox.length?T('وزيادة اليوم: ')+ox.map(e=>pagesRange(e.pf,e.pt)).join(L('، ',', '))+' ('+pages(ox.reduce((s,e)=>s+e.pt-e.pf+1,0))+')':'',
-      btn:'أتممت المراجعة',ranges:[memSpan(m,pf,pt)],onDone:()=>recordOld(old,'old')});
+      prio,why:oldDone?null:[[pagesRange(pf,pt),T('دورها في دورة المراجعة')],...prio.map(x=>[pagesRange(x.q,x.q),whyText(x)])],
+      btn:'أتممت المراجعة',ranges:[memSpan(m,pf,pt),...runs(prio.map(x=>x.q)).map(([a,b])=>memSpan(m,a,b))],onDone:()=>recordOld(old,'old',prio)});
   }
   const nDone=items.filter(i=>i.done).length,allDone=items.length>0&&nDone===items.length;
   const hour=new Date().getHours(),greet=T(hour<12?'صباح الخير':'مساء الخير');
@@ -97,6 +104,8 @@ export function renderToday(){
       h('div',{class:'now-k',style:'justify-content:space-between'},h('span',{style:'display:flex;align-items:center;gap:8px'},h('i',{'aria-hidden':'true'}),T('الآن · ')+T(focus.kind)),weakBtn(focus.ranges)),
       h('div',{class:'now-r'},focus.range),
       h('div',{class:'now-m'},focus.meta,focus.loc?h('span',{class:'loc'},focus.loc):null,focus.extra?h('small',null,focus.extra):null),
+      focus.prio&&focus.prio.length?h('div',{class:'now-x'},T('ومعها للتثبيت: ')+prioText(focus.prio)):null,
+      focus.why?h('ul',{class:'why','aria-label':'لماذا هذه الصفحات؟'},focus.why.map(([what,why])=>h('li',null,h('b',null,what+': '),why))):null,
       holdButton(focus.btn,focus.onDone),
       h('div',{class:'hold-hint'},'اضغط بعد أن تنتهي · وإن أخطأت فاضغط «تراجع»'));
     if(focus.rep)card.append(h('button',{type:'button',class:'btn sec',style:'width:100%',on:{click:focus.rep}},'جلسة تكرار 🔁'));
@@ -109,13 +118,16 @@ export function renderToday(){
       h('p',{class:'muted',style:'margin:0'},'ما شاء الله، ثبّتك الله. ورد الغد جاهز.')));
   }
 
+  // ===== after the old review: «كيف كانت؟» — the user's own rating, optional =====
+  if(oldDone){const rc=rateCard(oldDone);if(rc)box.append(rc);}
+
   // ===== «بقية اليوم» =====
   const rest=items.filter(i=>i!==focus);
   if(rest.length){
     box.append(h('div',{class:'rest-h'},focus?'بقية اليوم':'ورد اليوم'));
     box.append(h('ul',{class:'rest'},rest.map(i=>h('li',{class:'rr'+(i.done?' done':'')+(i.done&&ui.justDone===i.key?' just-done':''),'data-task':i.key,style:`--c:${i.color}`},
       h('span',{class:'bar-c','aria-hidden':'true'}),
-      h('div',{class:'rr-t'},h('div',{class:'rr-k'},i.kind),h('div',{class:'rr-r'},i.range),i.extra?h('div',{class:'rr-k',style:'color:var(--t-new)'},i.extra):null),
+      h('div',{class:'rr-t'},h('div',{class:'rr-k'},i.kind),h('div',{class:'rr-r'},i.range),i.prio&&i.prio.length?h('div',{class:'rr-k rr-x'},T('ومعها للتثبيت: ')+prioText(i.prio)):null,i.extra?h('div',{class:'rr-k',style:'color:var(--t-new)'},i.extra):null),
       i.done?h('span',{style:'display:flex;align-items:center;gap:4px'},weakBtn(i.ranges),h('span',{class:'ok'},h('i',{'aria-hidden':'true'},'✓'),'تمّ'))
             :h('button',{type:'button',class:'go','data-focus':i.key,'aria-label':T('ابدأ بها')+': '+T(i.kind),on:{click:()=>{ui.focusKey=i.key;renderAll();}}},'ابدأ بها')))));
   }
@@ -204,7 +216,42 @@ export function mushafStrip(m){
     h('div',{class:'bars','aria-hidden':'true'},bars),
     h('div',{class:'axis','aria-hidden':'true'},h('span',null,fmt(1)),h('span',null,fmt(15)),h('span',null,fmt(30)))));
 }
-export function recordOld(o,task){const prev=state.revPtr;state.revPtr=o.pt;if(task==='oldx')lastExtra={key:'old',text:pagesRange(o.pf,o.pt)+' ('+pages(o.pt-o.pf+1)+')',day:startOfDay(),n:extrasToday('oldx')+1};addEntries([{k:'p',a:pageStart(o.pf),b:pageEnd(o.pt),pf:o.pf,pt:o.pt,t:'r'}],task,task==='old'?'سُجّلت مراجعة المحفوظ':'سُجّلت المراجعة الإضافية، بارك الله في همّتك',()=>{state.revPtr=prev;});}
+// ----- self-rating after a review: متقن / متوسط / ضعيف -----
+const RATES=[[3,'متقن'],[2,'متوسط'],[1,'ضعيف']];
+let rateEach=false;
+function setRatings(pagesList,r){
+  const prev={...state.ratings},at=Date.now();
+  pagesList.forEach(q=>{state.ratings[q]={r,at};});
+  renderAll();
+  toast(pagesList.length===1?L(`سُجّل تقييمك لصفحة ${fmt(pagesList[0])}`,`Your rating for page ${pagesList[0]} is saved`):'سُجّل تقييمك',()=>{state.ratings=prev;renderAll();});
+}
+function rateCard(done){
+  const t0=startOfDay();
+  const reviewed=[...new Set(state.log.filter(e=>e.ts>=t0&&e.t==='r'&&e.k==='p'&&['old','oldp','oldx'].includes(e.task)).flatMap(e=>{const l=[];for(let q=e.pf;q<=e.pt;q++)l.push(q);return l;}))].sort((a,b)=>a-b);
+  const todo=reviewed.filter(q=>!(state.ratings[q]&&state.ratings[q].at>=t0));
+  if(!todo.length||state.rateSkip===t0)return null;
+  const btns=(list,small)=>h('div',{class:'rate-btns'+(small?' small':''),role:'group','aria-label':small?L('تقييم صفحة ','Rate page ')+fmt(list[0]):'تقييم ما راجعته'},
+    RATES.map(([r,t])=>h('button',{type:'button',class:'btn ghost rate-b r'+r,'data-rate':String(r),on:{click:()=>setRatings(list,r)}},t)));
+  return h('section',{class:'card rate',id:'rateCard'},
+    h('h2',null,'كيف كانت مراجعتك؟'),
+    h('p',{class:'hint',style:'margin:2px 0 10px'},T('تقييمك أنت لنفسك: ')+runs(todo).map(([a,b])=>pagesRange(a,b)).join(' · ')+T('. الضعيف يأتيك أقرب، ولا يُحذف شيء من الدورة.')),
+    rateEach?h('ul',{class:'rate-list'},todo.map(q=>h('li',null,h('span',null,pagesRange(q,q)),btns([q],true)))):btns(todo,false),
+    h('div',{class:'rate-foot'},
+      todo.length>1?h('button',{type:'button',class:'link',on:{click:()=>{rateEach=!rateEach;renderAll();}}},rateEach?'تقييم واحد للكل':'قيّم كل صفحة على حدة'):null,
+      h('button',{type:'button',class:'link plain',on:{click:()=>{state.rateSkip=t0;renderAll();}}},'لاحقًا')));
+}
+// the pages that ride along with the cycle, as text: «صفحة ٥٩٠ · الصفحات ٦٠٠–٦٠١»
+export const prioText=list=>runs(list.map(x=>x.q)).map(([a,b])=>pagesRange(a,b)).join(' · ');
+const ago=n=>n<=0?L('اليوم','today'):n===1?L('أمس','yesterday'):EN()?`${n} days ago`:'قبل '+(n<=10?unit(n,'يوم','يومين','أيام'):fmt(n)+' يومًا');
+// one plain sentence per priority page: why it is in today's review
+export function whyText(x){
+  if(x.why==='weak')return L(`قيّمتها «ضعيف» ${ago(x.days)}`,`you rated it “weak” ${ago(x.days)}`);
+  if(x.why==='fresh')return L(`حفظتها ${ago(x.days)} ولم تراجعها بعد`,`memorized ${ago(x.days)} and not reviewed since`);
+  if(x.why==='marks')return x.n?L(`فيها ${x.n===1?'موضع علّمته':x.n===2?'موضعان علّمتهما':fmt(x.n)+' مواضع علّمتها'} خطأً في المصحف`,`it has ${x.n} place${x.n===1?'':'s'} you marked as mistakes`):L('علّمتها «يحتاج تثبيتًا»','you flagged it as needing consolidation');
+  if(x.why==='mid')return L(`قيّمتها «متوسط» ${ago(x.days)}`,`you rated it “medium” ${ago(x.days)}`);
+  return L(`لم تراجعها منذ ${fmt(x.days)} يومًا`,`not reviewed for ${x.days} days`);
+}
+export function recordOld(o,task,prio=[]){const prev=state.revPtr;state.revPtr=o.pt;if(task==='oldx')lastExtra={key:'old',text:pagesRange(o.pf,o.pt)+' ('+pages(o.pt-o.pf+1)+')',day:startOfDay(),n:extrasToday('oldx')+1};addEntries([{k:'p',a:pageStart(o.pf),b:pageEnd(o.pt),pf:o.pf,pt:o.pt,t:'r'},...runs(prio.map(x=>x.q)).map(([a,b])=>({k:'p',a:pageStart(a),b:pageEnd(b),pf:a,pt:b,t:'r',task:'oldp'}))],task,task==='old'?'سُجّلت مراجعة المحفوظ':'سُجّلت المراجعة الإضافية، بارك الله في همّتك',()=>{state.revPtr=prev;});}
 export function recordNew(nx,task='new'){if(task==='extra')lastExtra={key:'new',text:rangeText(nx.a,nx.b)+' ('+verses(nx.b-nx.a+1)+')',day:startOfDay(),n:extrasToday('extra')+1};addEntries([{k:'g',a:nx.a,b:nx.b,t:'n'}],task,task==='new'?'سُجّل حفظ اليوم':'سُجّل المقطع الإضافي، بارك الله في همّتك');}
 export let lastExtra=null;
 export const extrasToday=task=>state.log.filter(e=>e.task===task&&e.ts>=startOfDay()).length;

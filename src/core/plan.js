@@ -1,3 +1,4 @@
+import {pagesInfo, planOld} from './review.js';
 import {S, TOTAL, PAGES, g, pageStart, pageEnd, sa, pageOf, surahEnd, RUB_G, rubOfVerse, juzA, juzB} from '../data/quran.js';
 import {dayGap, DAY, startOfDay} from './time.js';
 import {state} from './store.js';
@@ -78,12 +79,12 @@ export function oldReview(p,m){return pickOld(p,m,state.revPtr,loggedNew(),start
 export const REST_ORDER=[5,6,4,3,2,1];
 export const restDaysOf=p=>REST_ORDER.slice(0,7-p.days);
 export function buildSchedule(p,n){
-  const m=memo(),news=loggedNew(),rest=restDaysOf(p),t0=startOfDay(),out=[];
+  const m=memo(),news=loggedNew(),rest=restDaysOf(p),t0=startOfDay(),out=[],info=pagesInfo(state);
   let ptr=state.revPtr;
   for(let d=0;d<n;d++){
     const date=new Date(t0);date.setDate(date.getDate()+d);
     const day=startOfDay(date.getTime()),today=d===0;
-    const row={day,date,today,rest:!today&&rest.includes(date.getDay()),news:[],recent:[],old:null,goalDone:false,doneNew:false,doneOld:false};
+    const row={day,date,today,rest:!today&&rest.includes(date.getDay()),news:[],recent:[],old:null,extra:[],goalDone:false,doneNew:false,doneOld:false};
     let nx=null;
     if(!row.rest){
       if(p.mode==='review'){}
@@ -96,8 +97,12 @@ export function buildSchedule(p,n){
       }
       row.recent=p.mode==='review'?[]:mergeRanges(news.filter(x=>x.ts>=day-7*DAY&&x.ts<day));
       const od=today&&doneToday('old');
-      if(od){row.old={pf:od.pf,pt:od.pt};row.doneOld=true;}
-      else{const o=pickOld(p,m,ptr,news,day);if(o){row.old=o;ptr=o.pt;}}
+      if(od){row.old={pf:od.pf,pt:od.pt};row.doneOld=true;row.extra=state.log.filter(e=>e.grp===od.grp&&e.task==='oldp').flatMap(e=>{const l=[];for(let q=e.pf;q<=e.pt;q++)l.push({q});return l;});}
+      else{
+        // the same choice «اليوم» will make that day, assuming each day's review is done and nothing is re-rated
+        const t=planOld(p,m,ptr,news,day,info);
+        if(t.cycle){row.old=t.cycle;row.extra=t.extra;ptr=t.cycle.pt;for(let q=t.cycle.pf;q<=t.cycle.pt;q++)info.d[q]=day;t.extra.forEach(x=>{info.d[x.q]=day;});}
+      }
       // the day's own new portion counts as memorized only from the next day on — exactly what «اليوم»
       // shows that morning, before anything is recorded
       if(nx){for(let i=nx.a;i<=nx.b;i++)m[i]=1;news.push({ts:day,a:nx.a,b:nx.b});}

@@ -1,6 +1,6 @@
 # سجل اختبارات «رفيق حفظ القرآن»
 
-**الإصدار المختبَر:** 2.0.0-16552ae70e  
+**الإصدار المختبَر:** 2.0.0-2533493cac  
 **إعادة التشغيل:** `npm test` — أو `node tools/test-log.mjs` لإعادة توليد هذا الملف من النتائج الفعلية.
 
 > هذا الملف يُولَّد آليًا من نتائج التشغيل، لا يُكتب باليد. كل الاختبارات آلية: المنطق في Node، والواجهة في متصفح
@@ -12,9 +12,9 @@
 | المجموعة | النوع | النتيجة |
 |---|---|---|
 | مطابقة البيانات القرآنية | آلي — مقارنة كاملة مع quran-meta | ✅ صفر اختلاف (١٠٦٢ موضعًا) |
-| اختبارات الوحدات (المنطق) | آلي — Node | 29 من 29 ناجحة |
-| الواجهة — `app` | آلي — Chromium | 168 ناجحة، 0 فاشلة، 4 لا تنطبق |
-| الواجهة — `single` | آلي — Chromium | 142 ناجحة، 0 فاشلة، 1 لا تنطبق |
+| اختبارات الوحدات (المنطق) | آلي — Node | 42 من 42 ناجحة |
+| الواجهة — `app` | آلي — Chromium | 179 ناجحة، 0 فاشلة، 4 لا تنطبق |
+| الواجهة — `single` | آلي — Chromium | 153 ناجحة، 0 فاشلة، 1 لا تنطبق |
 | الواجهة — `legacy` | آلي — Chromium | 89 ناجحة، 0 فاشلة، 3 فشل متوقَّع موثَّق |
 
 - `app`: التطبيق المبني (`dist/`) من خادم محلي. `single`: نسخة الملف الواحد المبنية. `legacy`: الملف الأصلي كما استُلم، وتُشغَّل عليه الاختبارات الموسومة `@base` فقط (السلوك الموجود فيه أصلًا).
@@ -47,6 +47,19 @@ Quran data: 0 differences (1062 positions compared with quran-meta 7.0.0)
 - ✅ schedule: day 0 equals what «اليوم» computes, and no day repeats or skips verses
 - ✅ progress and cycle statistics
 - ✅ streak counts consecutive days and tolerates the plan's rest days
+- ✅ the share for priority pages is always smaller than the daily amount
+- ✅ with no ratings, marks or flags the review is exactly the plain cycle
+- ✅ a page rated «ضعيف» comes forward after two days, with its reason, inside the daily amount
+- ✅ order of urgency: weak, then freshly memorized and unreviewed, then marked, then «متوسط», then long unseen
+- ✅ after a break, what was memorized last is not left waiting for the whole cycle
+- ✅ priority pages never duplicate the cycle pages, never come from the 7-day window, and not twice a day
+- ✅ 1 or 2 pages a day: the cycle is left whole
+- ✅ no page is ever dropped: over long random histories every memorized page keeps coming back (300 histories)
+- ✅ weak pages are seen more often than the rest, yet the rest is not starved
+- ✅ the schedule predicts the same pages «اليوم» will show, priority pages included (14 days)
+- ✅ «حال المحفوظ» puts each page in exactly one group
+- ✅ ratings: only 1–3 on real pages survive loading
+- ✅ freshly memorized pages that the cycle is about to reach anyway are not pulled forward
 - ✅ the storage key and message prefixes are the ones existing users depend on
 - ✅ garbage from storage becomes a safe empty state
 - ✅ a personal user's stored data from the old single file is kept exactly
@@ -71,6 +84,21 @@ Quran data: 0 differences (1062 positions compared with quran-meta 7.0.0)
 | A11y axe: no WCAG A/AA violations on any screen — ar, dark | ✅ | ✅ |  |
 | A11y axe: no WCAG A/AA violations on any screen — en, dark | ✅ | ✅ |  |
 | A11y axe on the original file: only findings the new build fixes (label in name; one contrast in the guide) @base | — | — | ✅ |
+
+### `adaptive.spec.mjs`
+| الاختبار | app | single | legacy |
+|---|---|---|---|
+| V1 nothing rated or marked: the review is the plain cycle, and says so | ✅ | ✅ |  |
+| V2 after the review the user may rate it — متقن / متوسط / ضعيف — for all pages or page by page; it can be undone or left for later | ✅ | ✅ |  |
+| V3 a page rated «ضعيف» comes back within the daily amount, with the reason written next to it | ✅ | ✅ |  |
+| V4 a page with mistakes marked in the mushaf, or flagged «يحتاج تثبيتًا», is brought forward too | ✅ | ✅ |  |
+| V5 back after a break: what was memorized last is not left waiting for the whole cycle | ✅ | ✅ |  |
+| V6 «جدولي القادم» shows the same pages «اليوم» will show, priority pages included (6 days) | ✅ | ✅ |  |
+| V7 «حال المحفوظ»: pages in words, not scores — and the rules of selection written out | ✅ | ✅ |  |
+| V8 with 1 or 2 pages a day the cycle is left whole, and the rules say so | ✅ | ✅ |  |
+| V9 ratings travel in the backup and come back on restore | ✅ | ✅ |  |
+| V10 accessibility and layout of the rating card, the reasons and «حال المحفوظ» — ar, light, 320px | ✅ | ✅ |  |
+| V10 accessibility and layout of the rating card, the reasons and «حال المحفوظ» — en, dark, 390px | ✅ | ✅ |  |
 
 ### `halaqa-notes.spec.mjs`
 | الاختبار | app | single | legacy |
