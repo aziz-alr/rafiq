@@ -65,7 +65,7 @@ for(const lang of['ar','en'])for(const width of[320,390,1024]){
     await expect(page.locator('#halaqaBody li.stu')).toHaveCount(3);
     await see('teacher: board');
     const first=page.locator('#halaqaBody li.stu',{has:page.locator('.stu-name',{hasText:'أحمد'})});
-    await first.locator('.stu-foot button.link').nth(2).click();              // «التفاصيل»
+    await first.locator('.stu-foot button.link').nth(4).click();              // «التفاصيل» (after خطة، ملاحظة، تسميع، ولي الأمر)
     await see('teacher: board, details open');
     await first.locator('.stu-foot button.link').nth(1).click();              // «✍️ ملاحظة»
     await expect(dlg).toHaveAttribute('open','');
@@ -113,7 +113,7 @@ for(const lang of['ar','en'])for(const width of[320,390,1024]){
     await see('student: import dialog');
     await page.fill('#codeText','x');
     await settle(page);
-    await page.locator('#codeActions button').last().click();
+    await page.locator('#codeActions button').first().click();   // «استيراد» (the QR scan button now follows it)
     await expect(page.locator('#err-codeText')).toBeVisible();
     await see('student: import dialog with an error');
     verdict(c,18);
