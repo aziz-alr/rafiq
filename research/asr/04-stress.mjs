@@ -19,17 +19,20 @@ const COND={
   'noise 10 dB':f=>addNoise(pcmAf(f),10),
   'noise 0 dB':f=>addNoise(pcmAf(f),0),
   'phone band':f=>pcmAf(f,'highpass=f=300,lowpass=f=3400'),
-  'pitch +4 semitones':f=>pcmAf(f,'asetrate=44100*1.26,aresample=44100,atempo=0.7937'),
-  'pitch +7 semitones':f=>pcmAf(f,'asetrate=44100*1.498,aresample=44100,atempo=0.6675'),
+  'pitch +4 semitones':f=>pcmAf(f,'aresample=44100,asetrate=44100*1.26,aresample=44100,atempo=0.7937'),
+  'pitch +7 semitones':f=>pcmAf(f,'aresample=44100,asetrate=44100*1.498,aresample=44100,atempo=0.6675'),
   '35% faster':f=>pcmAf(f,'atempo=1.35'),
   echo:f=>pcmAf(f,'aecho=0.8:0.9:60|120:0.4|0.3')
 };
 const asr=await pipeline('automatic-speech-recognition','Mustanad/whisper-base-ar-quran-onnx',{dtype:'q8'});
 // one clip must not stop the run: cap the output length, and count a crash as «nothing recognised»
 let failed=0;const say=async x=>{try{return words((await asr(x,{chunk_length_s:30,stride_length_s:5,max_new_tokens:400})).text);}catch(e){failed++;return[];}};
-const RECS=['husary','alafasy','sudais','abdulbasit'],out={conditions:{},secondVoice:null};
+const RECS=['husary','alafasy','sudais','abdulbasit'],out=fs.existsSync('results-stress.json')&&process.env.ONLY?JSON.parse(fs.readFileSync('results-stress.json','utf8')):{conditions:{},secondVoice:null};
+// ONLY=pitch reruns the matching conditions and keeps the rest of the saved results
+const ONLY=process.env.ONLY;
 const clip=(rec,key)=>plan.clips.find(c=>c.rec===rec&&c.key===key);
 for(const[name,make]of Object.entries(COND)){
+  if(ONLY&&!name.includes(ONLY))continue;
   let W=0,E=0,exact=0,n=0,missed=0,pairs=0;failed=0;
   for(const rec of RECS)for(const key of plan.sample){const c=clip(rec,key);if(!c)continue;const r=ref(key),d=align(r,await say(make(path.join(CACHE,c.file)))).dist;W+=r.length;E+=d;n++;if(!d)exact++;}
   // mistakes under the same condition: the reciter says a verse 1–3 words away from the expected one
@@ -38,6 +41,7 @@ for(const[name,make]of Object.entries(COND)){
   fs.writeFileSync('results-stress.json',JSON.stringify(out,null,1));
   console.log(name,JSON.stringify(out.conditions[name]));
 }
+if(ONLY)process.exit(0);
 // the second voice in the «teaching» recordings: split at the pause nearest the middle
 failed=0;let W=0,E=0,exact=0,n=0,skipped=0;const examples=[];
 for(const key of plan.sample){
