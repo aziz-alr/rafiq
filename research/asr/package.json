@@ -1,0 +1,7 @@
+{
+  "name": "rafiq-hifz-asr-research",
+  "private": true,
+  "type": "module",
+  "description": "Research only — not part of the app. Measures on-device speech recognition on Quran recitation.",
+  "dependencies": { "@huggingface/transformers": "^4.3.2" }
+}
