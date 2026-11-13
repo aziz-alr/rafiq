@@ -50,5 +50,13 @@
 ## الأيقونة
 رسم كتاب مفتوح من النسخة السابقة من التطبيق (`public/icons/icon.svg`)، وتُولَّد منه صور PNG بالأمر `node tools/make-icons.mjs`.
 
+## مكتبات داخل التطبيق المنشور
+| المكتبة | الغرض | الرخصة |
+|---|---|---|
+| [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 | توليد رمز QR على الجهاز | MIT |
+| [jsQR](https://github.com/cozmo/jsQR) 1.4.0 | قراءة رمز QR من الكاميرا حيث لا يوفّر المتصفح قارئًا؛ تُحمَّل عند أول فتح للكاميرا فقط | Apache-2.0 |
+
+نصوص الرخص منشورة مع التطبيق في `licenses/THIRD-PARTY.txt`. لا شيء يغادر الجهاز: صورة الكاميرا تُحلَّل محليًا ولا تُحفظ.
+
 ## أدوات البناء والاختبار (لا تدخل في التطبيق المنشور)
 esbuild (MIT)، Playwright (Apache-2.0)، quran-meta (MIT)، axe-core (MPL-2.0)، fontkit (MIT).

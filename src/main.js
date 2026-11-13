@@ -9,9 +9,11 @@ import {init as initHalaqa} from './ui/halaqa.js';
 import {setLang,init as initLang} from './ui/lang.js';
 import {initPwa} from './ui/pwa.js';
 import {init as initMushaf} from './ui/mushaf.js';
+import {init as initQr} from './ui/qr.js';
+import {init as initSessions} from './ui/sessions.js';
 
 onStorageError(()=>toast('تعذّر الحفظ على هذا الجهاز؛ قد تضيع بياناتك عند إغلاق الصفحة',null,true));
-initDom();initNav();initLog();initRep();initBackup();initHalaqa();initMushaf();initLang();
+initDom();initNav();initLog();initRep();initBackup();initHalaqa();initMushaf();initQr();initSessions();initLang();
 startLog();
 setLang(state.lang);
 showTab(state.tab);
@@ -23,6 +25,6 @@ initStorage(hadLocal).then(r=>{
   toast('استُعيدت بياناتك من النسخة المحفوظة على هذا الجهاز');
 });
 // another tab of the app saved: adopt its data instead of overwriting it later
-window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;const tab=state.tab;if(adoptLocal()){state.tab=tab;setLang(state.lang);renderAll();}});
+window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;if(adoptLocal()){setLang(state.lang);renderAll();}});
 window.addEventListener('pagehide',()=>{flushIdb();});
 initPwa();

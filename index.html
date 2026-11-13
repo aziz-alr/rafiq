@@ -204,6 +204,8 @@
         <li>الطالب: من «اليوم» اضغط «📤 أرسل تقريري للمعلم» وأرسل الرسالة بالواتساب.</li>
         <li>المعلم: من «حلقتي» اضغط «📥 إضافة تقرير طالب» والصق رسالة الطالب كما هي.</li>
         <li>المعلم يرسل خطة أو ملاحظة من بطاقة الطالب، والطالب يلصقها في «خطتي» ← «📥 استيراد من المعلم».</li>
+        <li>في المسجد دون إنترنت: اضغط «▦ رمز QR» على الرسالة، ويوجّه الطرف الآخر كاميرته إليها من «📷 مسح رمز QR».</li>
+        <li>«🎧 تسميع» في بطاقة الطالب يسجّل ما سمعه المعلم ومواضع الخطأ؛ ومنه ملاحظة للطالب تُعلِّم المواضع في مصحفه، وتقرير أسبوعي لولي الأمر.</li>
         <li>لا توجد مزامنة تلقائية ولا خادم: كل شيء ينتقل برسائل ترسلونها أنتم. الرمز في آخر الرسالة مرمَّز لا مشفَّر، فمن تصله الرسالة يستطيع قراءة ما فيها.</li>
       </ul>
     </section>
@@ -309,6 +311,20 @@
   <textarea id="codeText" class="field" rows="7" aria-describedby="err-codeText"></textarea>
   <p class="err" id="err-codeText" role="alert" hidden></p>
   <div class="code-actions" id="codeActions"></div>
+</dialog>
+<dialog id="qrDlg" class="side-dlg" aria-labelledby="qrTitle">
+  <div class="rep-top"><button type="button" class="dlg-back" data-close aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="dlg-back dlg-home" data-home aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button><h2 id="qrTitle" style="margin:0;font-size:1.05rem">رمز QR</h2><button type="button" class="rep-close" id="qrClose" aria-label="إغلاق الرمز">✕</button></div>
+  <div id="qrBox" class="qr-box"></div>
+  <p class="hint" id="qrHint" style="text-align:center;margin:8px 0 0"></p>
+</dialog>
+<dialog id="scanDlg" class="side-dlg" aria-labelledby="scanTitle">
+  <div class="rep-top"><button type="button" class="dlg-back" data-close aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="dlg-back dlg-home" data-home aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button><h2 id="scanTitle" style="margin:0;font-size:1.05rem">مسح رمز QR</h2><button type="button" class="rep-close" id="scanClose" aria-label="إغلاق الكاميرا">✕</button></div>
+  <video id="scanVideo" class="scan-video" playsinline muted aria-label="صورة الكاميرا"></video>
+  <p class="hint" id="scanStatus" role="status" style="text-align:center;margin:8px 0 0"></p>
+</dialog>
+<dialog id="sesDlg" class="side-dlg" aria-labelledby="sesTitle">
+  <div class="rep-top"><button type="button" class="dlg-back" data-close aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="dlg-back dlg-home" data-home aria-label="الصفحة الرئيسية" title="الصفحة الرئيسية"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button><h2 id="sesTitle" style="margin:0;font-size:1.05rem"></h2><button type="button" class="rep-close" id="sesClose" aria-label="إغلاق">✕</button></div>
+  <div id="sesBody" class="stack" style="gap:12px;margin-top:10px"></div>
 </dialog>
 <dialog id="confirmDlg" aria-labelledby="dlgText">
   <p id="dlgText"></p>

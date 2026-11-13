@@ -39,7 +39,9 @@ export function save(){
 }
 // adopt what another tab saved, without writing it back
 export function adoptLocal(){
+  const tab=state.tab;
   if(!loadLocal())return false;
+  state.tab=tab;                                   // each tab stays on its own screen
   const at=state.savedAt;state.savedAt=0;lastBody=JSON.stringify(state);state.savedAt=at;
   return true;
 }

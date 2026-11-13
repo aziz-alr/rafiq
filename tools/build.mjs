@@ -13,9 +13,16 @@ const SITE=(process.env.RAFIQ_URL||'').trim();
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,10);
 const block=(html,name,repl)=>{const re=new RegExp(`<!--build:${name}-->[\\s\\S]*?<!--/build:${name}-->`);if(!re.test(html))throw new Error('missing build block '+name);return html.replace(re,()=>repl);};
 
+// the QR decoder is loaded only when a camera is first opened, so it lives in its own file
+async function jsqrAsset(){
+  const r=await build({entryPoints:[path.join(root,'node_modules/jsqr/dist/jsQR.js')],bundle:true,format:'iife',globalName:'__jsQRmod',minify:true,target:['es2020','safari14'],write:false,legalComments:'none',
+    footer:{js:'window.jsQR=__jsQRmod.default||__jsQRmod;'}});
+  return r.outputFiles[0].text;
+}
+let JSQR='';
 async function bundle(single,version){
   const r=await build({entryPoints:[path.join(root,'src/main.js')],bundle:true,format:'iife',minify:true,target:['es2020','safari14'],write:false,legalComments:'none',
-    define:{__SINGLE__:String(single),__SITE_URL__:JSON.stringify(SITE),__VERSION__:JSON.stringify(version)}});
+    define:{__SINGLE__:String(single),__SITE_URL__:JSON.stringify(SITE),__VERSION__:JSON.stringify(version),__JSQR__:JSON.stringify(single?'':JSQR)}});
   return r.outputFiles[0].text;
 }
 async function css(){
@@ -28,6 +35,8 @@ const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?
 fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(path.join(dist,'assets'),{recursive:true});
 copyDir(path.join(root,'public'),dist);
 const html=rd('index.html'),style=await css();
+const jsqr=await jsqrAsset();JSQR=`assets/jsqr.${hash(jsqr)}.js`;
+fs.writeFileSync(path.join(dist,JSQR),jsqr);
 // the version names the build: package version + a hash of everything that ships
 const probe=await bundle(false,'x');
 const version=pkg.version+'-'+hash(probe+style+html+rd('src/sw.js')+walk(path.join(root,'public')).map(f=>hash(fs.readFileSync(f))).join(''));
@@ -40,7 +49,7 @@ let page=block(html,'css',`<link rel="stylesheet" href="${cssName}">`);
 page=block(page,'js',`<script src="${jsName}" defer></script>`);
 page=page.replace('<!--build:head-->','').replace('<!--/build:head-->','');
 fs.writeFileSync(path.join(dist,'index.html'),page);
-const precache=['./',...walk(dist).map(f=>path.relative(dist,f).split(path.sep).join('/')).filter(f=>!/^(index\.html|sw\.js|CNAME|rafiq-hifz\.html|.*LICENSE.*|\.nojekyll)$/.test(f))].sort();
+const precache=['./',...walk(dist).map(f=>path.relative(dist,f).split(path.sep).join('/')).filter(f=>!/^(index\.html|sw\.js|CNAME|rafiq-hifz\.html|.*LICENSE.*|licenses\/.*|\.nojekyll)$/.test(f))].sort();
 fs.writeFileSync(path.join(dist,'sw.js'),rd('src/sw.js').replace('__PRECACHE__',JSON.stringify(precache)).replace('__VERSION__',JSON.stringify(version)));
 fs.writeFileSync(path.join(dist,'.nojekyll'),'');
 

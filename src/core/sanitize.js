@@ -124,6 +124,16 @@ export function cleanReport(o){
     next:o.next&&okRange([o.next.a,o.next.b])?{a:o.next.a,b:o.next.b}:null,
     streak:isInt(o.streak,0,99999)?o.streak:0,last:isInt(o.last,0,Date.now()+DAY)?o.last:0,days};
 }
+// the teacher's listening log for one student: what was heard, where the mistakes were, a note
+export function cleanSessions(list){
+  const out=[];
+  for(const x of Array.isArray(list)?list.slice(0,300):[]){
+    if(!x||typeof x!=='object'||!okRange([x.a,x.b])||!isInt(x.at,0,8.64e15))continue;
+    const marks=[...new Set((Array.isArray(x.marks)?x.marks:[]).filter(v=>isInt(v,x.a,x.b)))].sort((p,q)=>p-q).slice(0,120);
+    out.push({id:Number.isSafeInteger(x.id)&&x.id>0?x.id:x.at,at:x.at,t:x.t==='r'?'r':'n',a:x.a,b:x.b,res:[1,2,3].includes(x.res)?x.res:0,marks,note:cleanText(x.note,300)});
+  }
+  return out;
+}
 export function cleanStudents(list){
   const out=[],seen=new Set();
   for(const s of Array.isArray(list)?list.slice(0,300):[]){
@@ -131,7 +141,7 @@ export function cleanStudents(list){
     const note=s.note&&typeof s.note==='object'&&cleanText(s.note.text,300)?{text:cleanText(s.note.text,300),at:isInt(s.note.at,0,8.64e15)?s.note.at:0}:null;
     const sp=s.planSent&&typeof s.planSent==='object'?cleanPlan(s.planSent.plan||{}):null;
     const planSent=sp?{plan:sp,at:isInt(s.planSent.at,0,8.64e15)?s.planSent.at:0}:null;
-    out.push({report:r,receivedAt:isInt(s.receivedAt,0,Date.now()+DAY)?s.receivedAt:r.at,note,planSent});
+    out.push({report:r,receivedAt:isInt(s.receivedAt,0,Date.now()+DAY)?s.receivedAt:r.at,note,planSent,sessions:cleanSessions(s.sessions)});
   }
   return out;
 }

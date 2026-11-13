@@ -1,3 +1,6 @@
+import {canShowQr, showQr, canScan, scanQr} from './qr.js';
+import {openSession, sessionsBlock, parentReport} from './sessions.js';
+import {cleanMistakes} from '../core/sanitize.js';
 import {runs} from '../core/review.js';
 import {SITE_URL} from '../config.js';
 import {EN, L, LOC, T, fmt, pct, unit, cnt, verses, pages, perWeek, pagesRange, saText, rangeText, reviewText, scopeText, goalText, amountText, DAY_FMT, relDay} from '../i18n/index.js';
@@ -51,6 +54,7 @@ export async function shareText(text,filename){
     if(await copyText(text))toast('نُسخت الرسالة');
     else{const ta=$('codeText');ta.focus();ta.select();toast('اضغط مطولًا على النص المحدّد ثم «نسخ»',null,true);}}});
   if(navigator.share)acts.push({label:'↗ مشاركة',onClick:async()=>{try{await navigator.share({text});}catch(e){if(e&&e.name!=='AbortError')toast('تعذّرت المشاركة هنا؛ استخدم «نسخ» أو «حفظ كملف»',null,true);}}});
+  if(canShowQr(text))acts.push({label:'▦ رمز QR',onClick:()=>showQr(text)});
   acts.push({label:'⬇ حفظ كملف',ghost:true,onClick:async()=>{
     const dl=await getDownloads();
     if(dl){try{await dl.save({filename,data:text});toast('حُفظ الملف — أرسله من تطبيق الملفات');}catch(e){toast('لم يُحفظ الملف',null,true);}return;}
@@ -116,9 +120,12 @@ export function importNoteFrom(text){
   if(!ok)return false;
   const n={text:cleanText(o.text,300),from:cleanText(o.from),at:isInt(o.at,0,Date.now()+DAY)?o.at:Date.now(),seen:false};
   if(state.notes.some(x=>x.at===n.at&&x.text===n.text)){codeError('هذه الملاحظة وصلتك من قبل');return true;}
-  $('codeDlg').close();
+  if($('codeDlg').open)$('codeDlg').close();
   state.notes.unshift(n);state.notes=state.notes.slice(0,30);
-  showTab('today');toast('وصلتك ملاحظة المعلم');
+  // places the teacher marked while listening become marks in the student's own mushaf
+  const have=new Set(state.mistakes.map(m=>m.v)),fresh=cleanMistakes((Array.isArray(o.marks)?o.marks:[]).slice(0,120).map(v=>({v,at:Date.now()}))).filter(m=>!have.has(m.v));
+  state.mistakes=[...fresh,...state.mistakes].slice(0,3000);
+  showTab('today');toast(fresh.length?L(`وصلتك ملاحظة المعلم، ومعها ${fresh.length===1?'موضع واحد':fresh.length===2?'موضعان':fmt(fresh.length)+' مواضع'} عُلّمت في مصحفك`,`Your teacher's note arrived, with ${fresh.length} place${fresh.length===1?'':'s'} marked in your mushaf`):'وصلتك ملاحظة المعلم');
   return true;
 }
 export function importPlanFrom(text){
@@ -182,7 +189,7 @@ export function studentCard(){
     h('p',{class:'hint',style:'margin:0 0 14px'},'أرسل تقريرك لمعلمك، أو استورد خطة أو ملاحظة أرسلها لك.'),
     h('div',{class:'bk-row'},
       h('button',{type:'button',class:'btn',on:{click:sendReport}},'📤 أرسل تقريري'),
-      h('button',{type:'button',class:'btn ghost',on:{click:()=>openCode({title:'📥 استيراد من المعلم',hint:'الصق رسالة المعلم كما وصلتك: خطة أو ملاحظة.',actions:[{label:'استيراد',wide:true,onClick:()=>importPlanFrom($('codeText').value)}]})}},'📥 استيراد من المعلم')),
+      h('button',{type:'button',class:'btn ghost',on:{click:()=>openCode({title:'📥 استيراد من المعلم',hint:'الصق رسالة المعلم كما وصلتك: خطة أو ملاحظة.',actions:[{label:'استيراد',wide:!canScan(),onClick:()=>importPlanFrom($('codeText').value)},...(canScan()?[{label:'📷 مسح رمز QR',onClick:()=>scanQr(importPlanFrom)}]:[])]})}},'📥 استيراد من المعلم')),
     state.notes.length?h('div',{class:'note-card',style:'margin-top:14px'},h('div',{class:'small muted'},T('آخر ملاحظة من المعلم')+(state.notes[0].from?' · '+state.notes[0].from:'')+' · '+relDay(state.notes[0].at)),h('div',{class:'nt'},state.notes[0].text)):null);
 }
 // ----- teacher: «حلقتي» -----
@@ -202,6 +209,8 @@ export function studentItem(s){
   const actions=h('span',{style:'display:flex;flex-wrap:wrap;gap:2px;align-items:center'},
     h('button',{type:'button',class:'link',on:{click:()=>planFor(r)}},'📋 خطة'),
     h('button',{type:'button',class:'link',on:{click:()=>composeNote(r)}},'✍️ ملاحظة'),
+    h('button',{type:'button',class:'link',on:{click:()=>openSession(r)}},'🎧 تسميع'),
+    h('button',{type:'button',class:'link',on:{click:()=>parentReport(s)}},'👪 ولي الأمر'),
     r.at?h('button',{type:'button',class:'link',on:{click:()=>{open?openStu.delete(r.sid):openStu.add(r.sid);renderAll();}}},open?'إخفاء التفاصيل':'التفاصيل'):null,
     h('button',{type:'button',class:'x','aria-label':L('حذف '+r.name+' من الحلقة','Remove '+r.name+' from the halaqa'),on:{click:()=>{const prev=state.students.slice();state.students=state.students.filter(x=>x.report.sid!==r.sid);renderAll();toast(L(`حُذف ${r.name}`,`${r.name} removed`),()=>{state.students=prev;renderAll();toast('أُعيد الطالب');});}}},'✕'));
   const sent=[s.planSent?h('div',{class:'stu-line'},T('آخر خطة أرسلتها: ')+(s.planSent.plan.mode==='review'?L('تثبيت ','Consolidation · ')+scopeText(s.planSent.plan):goalText(s.planSent.plan.goal)+' · '+amountText(s.planSent.plan))+' · '+relDay(s.planSent.at)):null,
@@ -209,7 +218,7 @@ export function studentItem(s){
   if(!r.at)return h('li',{class:'stu s-wait'},
     h('div',{class:'stu-head'},h('span',{class:'stu-name'},r.name),h('span',{class:'st-badge'},st.t)),
     h('div',{class:'stu-line'},'أرسل له رابط الموقع ليختار «طالب في حلقة» ويرسل تقريره؛ وحين يصل تقرير بالاسم نفسه يُربط به تلقائيًا.'),
-    ...sent,h('div',{class:'stu-foot'},h('span',null,''),actions));
+    ...sent,sessionsBlock(s),h('div',{class:'stu-foot'},h('span',null,''),actions));
   const week=h('div',{class:'week','aria-label':T('آخر ٧ أيام: ')+r.days.slice().reverse().map(d=>(d.n.length?T('حفظ'):'')+(d.n.length&&d.r.length?T(' و'):'')+(d.r.length?T('مراجعة'):'')||T('لا شيء')).join(L('، ',', '))},
     r.days.slice().reverse().map(d=>h('span',{class:'wd '+(d.n.length&&d.r.length?'nr':d.n.length?'n':d.r.length?'r':''),title:DAY_FMT.format(new Date(d.d))},(EN()?['S','M','T','W','T','F','S']:['ح','ن','ث','ر','خ','ج','س'])[new Date(d.d).getDay()])));
   const item=h('li',{class:'stu s-'+st.k},
@@ -221,6 +230,7 @@ export function studentItem(s){
     ...sent,
     open?h('div',{class:'stu-days'},r.days.map(d=>h('div',null,h('b',null,relDay(d.d)+': '),
       d.n.length?T('حفظ ')+d.n.map(([a,b])=>rangeText(a,b)).join(L('، ',', ')):'',d.n.length&&d.r.length?' — ':'',d.r.length?T('مراجعة ')+d.r.map(([a,b])=>rangeText(a,b)).join(L('، ',', ')):'',!d.n.length&&!d.r.length?'لا شيء':''))):null,
+    sessionsBlock(s),
     h('div',{class:'stu-foot'},h('span',null,T('آخر تقرير: ')+relDay(r.at)),
       actions));
   return item;
@@ -257,7 +267,7 @@ export function renderHalaqa(){
   const box=$('halaqaBody');box.replaceChildren();box.classList.toggle('stagger',ui.animateNext);
   const list=state.students.slice().sort((x,y)=>{const a=studentStatus(x.report),b=studentStatus(y.report);return a.o-b.o||x.report.name.localeCompare(y.report.name,'ar');});
   const addReport=()=>openCode({title:'📥 إضافة تقرير طالب',hint:'هنا يلصق المعلم رسالة التقرير التي يرسلها الطالب بالواتساب من زر «📤 أرسل تقريري للمعلم». تبدأ الرسالة بـ «📖 تقرير» وفي آخرها رمز يبدأ بـ RAFIQ1. الصقها كاملة كما هي، أو اختر ملف التقرير.',
-    actions:[{label:'إضافة التقرير',onClick:()=>addReportFrom($('codeText').value)},{label:'اختيار ملف',ghost:true,onClick:()=>$('codeFile').click()}],fileHandler:addReportFrom});
+    actions:[{label:'إضافة التقرير',onClick:()=>addReportFrom($('codeText').value)},...(canScan()?[{label:'📷 مسح رمز QR',onClick:()=>scanQr(addReportFrom)}]:[]),{label:'اختيار ملف',ghost:true,onClick:()=>$('codeFile').click()}],fileHandler:addReportFrom});
   box.append(h('section',{class:'card'},
     h('h2',{style:'margin-bottom:2px'},T('👥 حلقتي')+(state.profile.halaqa?': '+state.profile.halaqa:'')),
     h('p',{class:'hint',style:'margin:0 0 14px'},(state.profile.name?T('المعلم: ')+state.profile.name+' · ':'')+(EN()?cnt(state.students.length,'student'):unit(state.students.length,'طالب واحد','طالبان','طلاب'))),

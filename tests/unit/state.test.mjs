@@ -90,3 +90,12 @@ test('recitation settings: four reciters, repeat counts, pause and speed — any
   // what the old single file stored still loads unchanged
   const old=cleanState({reciter:'minshawi',ayahRep:5});assert.deepEqual([old.reciter,old.ayahRep,old.recGap,old.recRate],['minshawi',5,0,1]);
 });
+
+test('the teacher\'s listening log: valid sessions are kept, marks stay inside the passage heard',()=>{
+  const rep={app:'rafiq-hifz',kind:'report',sid:'abcd1234efgh',name:'أحمد',at:0,days:[]};
+  const s=cleanState({role:'teacher',students:[{report:rep,sessions:[
+    {id:5,at:100,t:'r',a:10,b:20,res:2,marks:[12,12,25,9,'x',15],note:'  جيد  '},
+    {at:200,a:30,b:10},{at:-1,a:1,b:2},null,'x',{at:300,a:40,b:44,res:9,t:'zz'}]}]});
+  assert.deepEqual(s.students[0].sessions,[{id:5,at:100,t:'r',a:10,b:20,res:2,marks:[12,15],note:'جيد'},{id:300,at:300,t:'n',a:40,b:44,res:0,marks:[],note:''}]);
+  assert.deepEqual(cleanState({role:'teacher',students:[{report:rep}]}).students[0].sessions,[]);     // older data without a log
+});

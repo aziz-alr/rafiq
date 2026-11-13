@@ -28,24 +28,25 @@ export function loadQuran(){
   return loading;
 }
 
-const view={page:1,mode:'read',marking:false,hl:[],shown:new Set()};
+const view={page:1,mode:'read',marking:false,hl:[],shown:new Set(),pick:null};
 const AR_DIGITS='٠١٢٣٤٥٦٧٨٩';
 const ayahNo=n=>String(n).replace(/\d/g,d=>AR_DIGITS[d]);          // verse numbers are always Arabic-Indic, as in the mushaf
 const inHl=gi=>view.hl.some(([a,b])=>gi>=a&&gi<=b);
-const marked=gi=>state.mistakes.some(m=>m.v===gi);
+const marked=gi=>view.pick?view.pick.set.has(gi):state.mistakes.some(m=>m.v===gi);
 
 function setHint(){
-  const a=pageStart(view.page),b=pageEnd(view.page),n=state.mistakes.filter(m=>m.v>=a&&m.v<=b).length;
+  const a=pageStart(view.page),b=pageEnd(view.page),n=view.pick?[...view.pick.set].filter(v=>v>=a&&v<=b).length:state.mistakes.filter(m=>m.v>=a&&m.v<=b).length;
   const parts=[];
+  if(view.pick)parts.push(view.pick.label);
   if(view.mode==='hide')parts.push(T('الآيات مخفية: سمّع من حفظك، ثم اضغط الآية لتتحقق.'));
   if(view.mode==='first')parts.push(T('يظهر أول كل آية فقط: أكملها من حفظك، ثم اضغط الآية لتتحقق.'));
-  if(view.marking)parts.push(T('تعليم الأخطاء يعمل: اضغط الآية التي أخطأت فيها لتعلّمها، واضغطها ثانية لإزالة العلامة.'));
+  if(view.marking&&!view.pick)parts.push(T('تعليم الأخطاء يعمل: اضغط الآية التي أخطأت فيها لتعلّمها، واضغطها ثانية لإزالة العلامة.'));
   if(n)parts.push(L(`في هذه الصفحة ${n===1?'موضع واحد معلَّم':n===2?'موضعان معلَّمان':fmt(n)+' مواضع معلَّمة'}.`,`${n} marked place${n===1?'':'s'} on this page.`));
   $('mshHint').textContent=parts.join(' ');
 }
 function paintControls(){
   document.querySelectorAll('#mshModes [data-mode]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.mode===view.mode)));
-  $('mshMark').setAttribute('aria-pressed',String(view.marking));
+  $('mshMark').setAttribute('aria-pressed',String(view.marking));$('mshMark').hidden=!!view.pick;
   $('mshAll').hidden=view.mode==='read';
   $('mshAll').textContent=T(view.shown.size?'أخفِ الكل':'أظهر الكل');
   $('mshPrev').disabled=view.page<=1;$('mshNext').disabled=view.page>=PAGES;
@@ -97,12 +98,13 @@ function paintPage(){
 function go(p){
   p=Math.min(PAGES,Math.max(1,p|0));
   if(p!==view.page){view.page=p;view.shown=new Set();}
-  state.mushafPage=view.page;save();
+  if(!view.pick){state.mushafPage=view.page;save();}
   paintPage();$('mshPage').scrollTop=0;
 }
 function tapAyah(el){
   const gi=Number(el.dataset.v);
   if(view.mode!=='read'&&!view.shown.has(gi)){view.shown.add(gi);paintPage();focusAyah(gi);return;}
+  if(view.pick){const s=view.pick.set;s.has(gi)?s.delete(gi):s.add(gi);paintPage();focusAyah(gi);return;}
   if(view.marking){
     const prev=state.mistakes.slice(),on=marked(gi);
     state.mistakes=on?state.mistakes.filter(m=>m.v!==gi):[{v:gi,at:Date.now()},...state.mistakes].slice(0,3000);
@@ -116,11 +118,11 @@ function tapAyah(el){
 function focusAyah(gi){const el=document.querySelector(`#mshPage .ay[data-v="${gi}"]`);if(el&&el.tabIndex===0)el.focus({preventScroll:true});}
 
 // open at a page, optionally highlighting verse ranges [[a,b],…] (today's portion)
-export function openMushaf({page,ranges}={}){
-  view.hl=ranges||[];
+export function openMushaf({page,ranges,pick}={}){
+  view.hl=ranges||[];view.pick=pick||null;
   view.page=Math.min(PAGES,Math.max(1,page||(view.hl.length?pageOf(view.hl[0][0]):state.mushafPage||1)));
-  view.mode='read';view.marking=false;view.shown=new Set();
-  state.mushafPage=view.page;
+  view.mode='read';view.marking=!!view.pick;view.shown=new Set();
+  if(!view.pick)state.mushafPage=view.page;
   const d=$('mshDlg');
   paintPage();
   if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');
@@ -128,7 +130,7 @@ export function openMushaf({page,ranges}={}){
   loadQuran().then(()=>{if(d.open)paintPage();},e=>{
     if(!d.open)return;
     $('mshPage').replaceChildren(h('p',{class:'msh-wait',role:'alert'},T(e&&e.message==='checksum'?'ملف نص المصحف لا يطابق النسخة الموثّقة، فلن يُعرض. أعد تحميل التطبيق.':navigator.onLine===false?'نص المصحف لم يُحمَّل بعد على هذا الجهاز، ولا يوجد اتصال الآن. يحتاج اتصالًا في المرة الأولى فقط.':'تعذّر تحميل نص المصحف. حاول مرة أخرى.')),
-      h('button',{type:'button',class:'btn ghost',on:{click:()=>openMushaf({page:view.page,ranges:view.hl})}},'إعادة المحاولة'));
+      h('button',{type:'button',class:'btn ghost',on:{click:()=>openMushaf({page:view.page,ranges:view.hl,pick:view.pick})}},'إعادة المحاولة'));
   });
 }
 // the button offered on «اليوم» for a task's verse ranges
@@ -143,6 +145,7 @@ export function init(){
   const d=$('mshDlg');if(!d)return;
   credit=$('mshCredit');
   $('mshClose').addEventListener('click',()=>d.close());
+  d.addEventListener('close',()=>{const p=view.pick;view.pick=null;if(p&&p.onClose)p.onClose();});
   $('mshPrev').addEventListener('click',()=>go(view.page-1));
   $('mshNext').addEventListener('click',()=>go(view.page+1));
   document.querySelectorAll('#mshModes [data-mode]').forEach(b=>b.addEventListener('click',()=>{view.mode=b.dataset.mode;view.shown=new Set();paintPage();}));

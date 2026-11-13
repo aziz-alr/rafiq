@@ -89,3 +89,17 @@ test('D7 a version-1 backup made by the old single file (no settings, no weak) r
   expect(s.settings.halaqa,'the halaqa comes back with a teacher\'s backup').toBe(true);
   await expect(page.locator('#tab-halaqa')).toBeVisible();
 });
+test('D8 two tabs on different screens stay where they are and do not keep rewriting storage',async({page,target,context})=>{
+  await open(page,target,{state:seeded});
+  const other=await context.newPage();await other.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/,r=>r.abort());
+  await other.clock.install({time:new Date(T0)});await other.goto(target);await other.locator('#todayBody').waitFor();
+  await tab(other,'plan');await tab(page,'log');
+  await page.evaluate(()=>{window.__writes=0;const o=Storage.prototype.setItem;Storage.prototype.setItem=function(){window.__writes++;return o.apply(this,arguments);};});
+  await other.evaluate(()=>{window.__writes=0;const o=Storage.prototype.setItem;Storage.prototype.setItem=function(){window.__writes++;return o.apply(this,arguments);};});
+  await tab(page,'today');await complete(page);                        // one real change in the first tab
+  await page.waitForTimeout(600);
+  const w=[await page.evaluate(()=>window.__writes),await other.evaluate(()=>window.__writes)];
+  expect(w[0]).toBeLessThanOrEqual(3);expect(w[1]).toBe(0);            // the second tab adopts the change without writing it back
+  await expect(other.locator('#tab-plan')).toHaveAttribute('aria-selected','true');
+  await expect(page.locator('#tab-today')).toHaveAttribute('aria-selected','true');
+});
