@@ -13,6 +13,20 @@
    "correctWronglyFlagged": "41 of 180 (22.8%)",
    "similarVerseMissed": "0 of 48",
    "modelFailures": 0
+  },
+  "noise 0 dB": {
+   "clips": 180,
+   "WER": "39.7%",
+   "correctWronglyFlagged": "157 of 180 (87.2%)",
+   "similarVerseMissed": "0 of 48",
+   "modelFailures": 0
+  },
+  "phone band": {
+   "clips": 180,
+   "WER": "0.1%",
+   "correctWronglyFlagged": "1 of 180 (0.6%)",
+   "similarVerseMissed": "0 of 48",
+   "modelFailures": 0
   }
  },
  "secondVoice": null
