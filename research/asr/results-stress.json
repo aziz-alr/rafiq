@@ -27,6 +27,27 @@
    "correctWronglyFlagged": "1 of 180 (0.6%)",
    "similarVerseMissed": "0 of 48",
    "modelFailures": 0
+  },
+  "pitch +4 semitones": {
+   "clips": 180,
+   "WER": "120.7%",
+   "correctWronglyFlagged": "179 of 180 (99.4%)",
+   "similarVerseMissed": "0 of 48",
+   "modelFailures": 0
+  },
+  "pitch +7 semitones": {
+   "clips": 180,
+   "WER": "128.7%",
+   "correctWronglyFlagged": "180 of 180 (100.0%)",
+   "similarVerseMissed": "0 of 48",
+   "modelFailures": 0
+  },
+  "35% faster": {
+   "clips": 180,
+   "WER": "0.3%",
+   "correctWronglyFlagged": "5 of 180 (2.8%)",
+   "similarVerseMissed": "0 of 48",
+   "modelFailures": 0
   }
  },
  "secondVoice": null
