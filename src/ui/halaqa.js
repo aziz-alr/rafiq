@@ -76,7 +76,7 @@ export async function sendReport(){
     state.weak.length?L(`⚑ مواضع تحتاج تثبيتًا: ${fmt(state.weak.length)}`,`⚑ Places needing consolidation: ${state.weak.length}`):null,
     '',
     (p&&p.mode==='review'?L(`📈 آخر ٧ أيام: أيام المراجعة ${fmt(weekR)} من ٧`,`📈 Last 7 days: reviewed on ${weekR} of 7 days`):L(`📈 آخر ٧ أيام: أيام الحفظ ${fmt(week)} من ٧ · أيام المراجعة ${fmt(weekR)} من ٧`,`📈 Last 7 days: memorized on ${week} of 7 · reviewed on ${weekR} of 7 days`)),
-    (p&&p.mode==='review'?L('🎯 دورة المراجعة عند صفحة ','🎯 Review cycle at page ')+fmt(r.revPtr):r.next?L('🎯 التالي: ','🎯 Next: ')+saText(r.next.a)+(r.ratio!=null?L(' · أنجز ',' · ')+pct(r.ratio*100)+L(' من هدفه',' of goal'):''):null)+(r.streak?' · 🔥 '+fmt(r.streak):''),
+    (p&&p.mode==='review'?L('🎯 دورة المراجعة عند صفحة ','🎯 Review cycle at page ')+fmt(r.revPtr):r.next?L('🎯 التالي: ','🎯 Next: ')+saText(r.next.a)+(r.ratio!=null?L(' · أنجز ',' · ')+pct(r.ratio*100)+L(' من هدفه',' of goal'):''):null)+(r.streak&&state.settings.streak?' · 🔥 '+fmt(r.streak):''),
     '',
     L('للمعلم: انسخ الرسالة كاملة والصقها في «حلقتي» ← «📥 إضافة تقرير طالب»','Teacher: copy this whole message and paste it in “My Halaqa” → “📥 Add a student report”'),
     SITE_URL,
@@ -223,7 +223,7 @@ export function studentItem(s){
     r.days.slice().reverse().map(d=>h('span',{class:'wd '+(d.n.length&&d.r.length?'nr':d.n.length?'n':d.r.length?'r':''),title:DAY_FMT.format(new Date(d.d))},(EN()?['S','M','T','W','T','F','S']:['ح','ن','ث','ر','خ','ج','س'])[new Date(d.d).getDay()])));
   const item=h('li',{class:'stu s-'+st.k},
     h('div',{class:'stu-head'},h('span',{class:'stu-name'},r.name),h('span',{class:'st-badge'},st.t),st.why?h('span',{class:'muted small'},st.why):null,
-      r.streak?h('span',{class:'small',style:'margin-inline-start:auto'},'🔥 '+fmt(r.streak)):null),
+      r.streak&&state.settings.streak?h('span',{class:'small',style:'margin-inline-start:auto'},'🔥 '+fmt(r.streak)):null),   // the day counter is shown only to those who switched it on
     h('div',{class:'stu-line'},r.mode==='review'?['تثبيت ',r.scope===30?T('القرآن كاملًا'):cnt(r.scope,'juz'),' · المراجعة عند ',h('b',null,L('صفحة ','page ')+fmt(r.revPtr)),r.ratio!=null?T(' · دورة المراجعة ')+pct(r.ratio*100):'']:
       [r.next?['وصل إلى: ',h('b',null,saText(r.next.a))]:r.goal?h('b',null,'أتمّ هدفه'):'لا خطة',r.goal?' · '+goalText(r.goal):'',r.ratio!=null?' · '+pct(r.ratio*100):'']),
     week,

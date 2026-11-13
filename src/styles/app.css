@@ -577,3 +577,6 @@ dialog.side-dlg{border:1px solid var(--line);border-radius:var(--r-lg);backgroun
 .ses-acts{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
 .ses-marks{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ses-marks .chip{min-width:44px;min-height:44px;justify-content:center}
+/* student card footer: the date line on its own row, the actions below it */
+.stu-foot{flex-wrap:wrap}
+.stu-foot>span:first-child{flex:1 1 100%}
