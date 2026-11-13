@@ -1,6 +1,6 @@
 # سجل اختبارات «رفيق حفظ القرآن»
 
-**الإصدار المختبَر:** 2.0.0-2533493cac  
+**الإصدار المختبَر:** 2.0.0-7ea37dc7bb  
 **إعادة التشغيل:** `npm test` — أو `node tools/test-log.mjs` لإعادة توليد هذا الملف من النتائج الفعلية.
 
 > هذا الملف يُولَّد آليًا من نتائج التشغيل، لا يُكتب باليد. كل الاختبارات آلية: المنطق في Node، والواجهة في متصفح
@@ -12,9 +12,9 @@
 | المجموعة | النوع | النتيجة |
 |---|---|---|
 | مطابقة البيانات القرآنية | آلي — مقارنة كاملة مع quran-meta | ✅ صفر اختلاف (١٠٦٢ موضعًا) |
-| اختبارات الوحدات (المنطق) | آلي — Node | 42 من 42 ناجحة |
-| الواجهة — `app` | آلي — Chromium | 179 ناجحة، 0 فاشلة، 4 لا تنطبق |
-| الواجهة — `single` | آلي — Chromium | 153 ناجحة، 0 فاشلة، 1 لا تنطبق |
+| اختبارات الوحدات (المنطق) | آلي — Node | 43 من 43 ناجحة |
+| الواجهة — `app` | آلي — Chromium | 190 ناجحة، 0 فاشلة، 5 لا تنطبق |
+| الواجهة — `single` | آلي — Chromium | 161 ناجحة، 0 فاشلة، 1 لا تنطبق |
 | الواجهة — `legacy` | آلي — Chromium | 89 ناجحة، 0 فاشلة، 3 فشل متوقَّع موثَّق |
 
 - `app`: التطبيق المبني (`dist/`) من خادم محلي. `single`: نسخة الملف الواحد المبنية. `legacy`: الملف الأصلي كما استُلم، وتُشغَّل عليه الاختبارات الموسومة `@base` فقط (السلوك الموجود فيه أصلًا).
@@ -73,6 +73,7 @@ Quran data: 0 differences (1062 positions compared with quran-meta 7.0.0)
 - ✅ «يومي يبدأ الساعة…»: before that hour still belongs to the previous day
 - ✅ mistake marks: one per verse, invalid ones dropped, kept through save and load
 - ✅ recitation settings: four reciters, repeat counts, pause and speed — anything else falls back to the defaults
+- ✅ the teacher's listening log: valid sessions are kept, marks stay inside the passage heard
 
 ## اختبارات الواجهة
 
@@ -109,6 +110,21 @@ Quran data: 0 differences (1062 positions compared with quran-meta 7.0.0)
 | teacher note — import at the student: the note arrives on «اليوم» | ✅ | ✅ |  |
 | teacher note — «قرأتها»: the card leaves «اليوم» and the note stays in «خطتي» | ✅ | ✅ |  |
 | teacher note — duplicate: the same message is not added twice | ✅ | ✅ |  |
+
+### `halaqa-qr-log.spec.mjs`
+| الاختبار | app | single | legacy |
+|---|---|---|---|
+| X1 a student's report can be shown as a QR code that carries exactly the message's code | ✅ | ✅ |  |
+| X2 the teacher scans a student's QR with the camera and the report is added — no internet, no typing @app-only | ✅ |  |  |
+| X3 the student scans the teacher's plan; it is imported only after the usual confirmation @app-only | ✅ |  |  |
+| X4 a QR that is not from this app is ignored; closing the camera releases it; a refused camera is explained @app-only | ✅ |  |  |
+| X4b when the camera is refused the user is told what to do instead @app-only | ✅ |  |  |
+| X5 the single-file edition can show a QR but has no camera scanning | — | ✅ |  |
+| X6 listening log: the teacher records what was heard, where the mistakes were, and a note; it is kept, and can be deleted with undo | ✅ | ✅ |  |
+| X7 «أرسلها للطالب»: the note carries the marked places, and they appear in the student's own mushaf | ✅ | ✅ |  |
+| X8 «ولي الأمر»: a short weekly report in plain words, from the listening log | ✅ | ✅ |  |
+| X9 accessibility and layout of the listening dialog, the log and the QR dialog — ar, light, 320px | ✅ | ✅ |  |
+| X9 accessibility and layout of the listening dialog, the log and the QR dialog — en, dark, 390px | ✅ | ✅ |  |
 
 ### `halaqa-students.spec.mjs`
 | الاختبار | app | single | legacy |
@@ -331,6 +347,7 @@ Quran data: 0 differences (1062 positions compared with quran-meta 7.0.0)
 | D5 two tabs: what one saves, the other shows — neither overwrites the other | ✅ | ✅ |  |
 | D6 backup file keeps the agreed format (app:rafiq-hifz, version:1) and restores, with undo | ✅ | ✅ |  |
 | D7 a version-1 backup made by the old single file (no settings, no weak) restores as before | ✅ | ✅ |  |
+| D8 two tabs on different screens stay where they are and do not keep rewriting storage | ✅ | ✅ |  |
 
 ### `today-tally.spec.mjs`
 | الاختبار | app | single | legacy |
