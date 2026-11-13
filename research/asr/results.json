@@ -1,0 +1,277 @@
+{
+ "generated": "2026-11-13",
+ "verses": 45,
+ "similarPairs": 24,
+ "models": {
+  "quran-base": {
+   "transcription": {
+    "abdulbasit": {
+     "clips": 45,
+     "WER": "0.0%",
+     "exactVerses": "100.0%",
+     "realTimeFactor": 0.07
+    },
+    "alafasy": {
+     "clips": 45,
+     "WER": "0.0%",
+     "exactVerses": "100.0%",
+     "realTimeFactor": 0.06
+    },
+    "ghamadi": {
+     "clips": 45,
+     "WER": "0.6%",
+     "exactVerses": "93.3%",
+     "realTimeFactor": 0.07
+    },
+    "husary_teach": {
+     "clips": 45,
+     "WER": "0.0%",
+     "exactVerses": "100.0%",
+     "realTimeFactor": 0.05
+    },
+    "husary": {
+     "clips": 45,
+     "WER": "0.0%",
+     "exactVerses": "100.0%",
+     "realTimeFactor": 0.05
+    },
+    "minshawi_teach": {
+     "clips": 45,
+     "WER": "26.7%",
+     "exactVerses": "48.9%",
+     "realTimeFactor": 0.06
+    },
+    "minshawi": {
+     "clips": 45,
+     "WER": "0.0%",
+     "exactVerses": "100.0%",
+     "realTimeFactor": 0.07
+    },
+    "sudais": {
+     "clips": 45,
+     "WER": "0.0%",
+     "exactVerses": "100.0%",
+     "realTimeFactor": 0.09
+    }
+   },
+   "transcriptionAll": {
+    "clips": 360,
+    "WER": "4.4%",
+    "exactVerses": "92.8%"
+   },
+   "minshawiTeachHeardTwice": "17 of 45",
+   "verification": {
+    "tolerance 0": {
+     "correctWronglyFlagged": "3 of 503 (0.6%)",
+     "similarVerseMissed": "0 of 96 (0.0%)",
+     "skippedPartMissed": "1 of 87 (1.1%)"
+    },
+    "tolerance 0.1": {
+     "correctWronglyFlagged": "1 of 503 (0.2%)",
+     "similarVerseMissed": "0 of 96 (0.0%)",
+     "skippedPartMissed": "1 of 87 (1.1%)"
+    },
+    "tolerance 0.2": {
+     "correctWronglyFlagged": "1 of 503 (0.2%)",
+     "similarVerseMissed": "44 of 96 (45.8%)",
+     "skippedPartMissed": "3 of 87 (3.4%)"
+    }
+   },
+   "similarOneWordApartMissedAtZero": "0 of 28",
+   "heardTheOtherVerseButWroteTheExpectedOne": "0 of 96",
+   "pointsAtTheRightWord": {
+    "atLeastOneRightPlace": "96 of 96 (100.0%)",
+    "exactlyTheRightPlaces": "96 of 96 (100.0%)"
+   },
+   "correctWronglyFlaggedByReciterAtZero": {
+    "abdulbasit": "0 of 45",
+    "alafasy": "0 of 92",
+    "ghamadi": "3 of 45",
+    "husary_teach": "0 of 45",
+    "husary": "0 of 92",
+    "minshawi": "0 of 92",
+    "sudais": "0 of 92"
+   }
+  },
+  "whisper-base": {
+   "transcription": {
+    "abdulbasit": {
+     "clips": 45,
+     "WER": "55.0%",
+     "exactVerses": "2.2%",
+     "realTimeFactor": 0.15
+    },
+    "alafasy": {
+     "clips": 45,
+     "WER": "48.1%",
+     "exactVerses": "2.2%",
+     "realTimeFactor": 0.14
+    },
+    "ghamadi": {
+     "clips": 45,
+     "WER": "53.7%",
+     "exactVerses": "0.0%",
+     "realTimeFactor": 0.17
+    },
+    "husary_teach": {
+     "clips": 45,
+     "WER": "64.1%",
+     "exactVerses": "2.2%",
+     "realTimeFactor": 0.1
+    },
+    "husary": {
+     "clips": 45,
+     "WER": "93.9%",
+     "exactVerses": "2.2%",
+     "realTimeFactor": 0.11
+    },
+    "minshawi_teach": {
+     "clips": 45,
+     "WER": "102.1%",
+     "exactVerses": "2.2%",
+     "realTimeFactor": 0.09
+    },
+    "minshawi": {
+     "clips": 45,
+     "WER": "50.6%",
+     "exactVerses": "0.0%",
+     "realTimeFactor": 0.12
+    },
+    "sudais": {
+     "clips": 45,
+     "WER": "54.8%",
+     "exactVerses": "2.2%",
+     "realTimeFactor": 0.2
+    }
+   },
+   "transcriptionAll": {
+    "clips": 360,
+    "WER": "65.4%",
+    "exactVerses": "1.7%"
+   },
+   "minshawiTeachHeardTwice": "1 of 45",
+   "verification": {
+    "tolerance 0": {
+     "correctWronglyFlagged": "483 of 503 (96.0%)",
+     "similarVerseMissed": "0 of 96 (0.0%)",
+     "skippedPartMissed": "0 of 87 (0.0%)"
+    },
+    "tolerance 0.1": {
+     "correctWronglyFlagged": "476 of 503 (94.6%)",
+     "similarVerseMissed": "0 of 96 (0.0%)",
+     "skippedPartMissed": "0 of 87 (0.0%)"
+    },
+    "tolerance 0.2": {
+     "correctWronglyFlagged": "430 of 503 (85.5%)",
+     "similarVerseMissed": "4 of 96 (4.2%)",
+     "skippedPartMissed": "0 of 87 (0.0%)"
+    }
+   },
+   "similarOneWordApartMissedAtZero": "0 of 28",
+   "heardTheOtherVerseButWroteTheExpectedOne": "0 of 96",
+   "pointsAtTheRightWord": {
+    "atLeastOneRightPlace": "92 of 96 (95.8%)",
+    "exactlyTheRightPlaces": "23 of 96 (24.0%)"
+   },
+   "correctWronglyFlaggedByReciterAtZero": {
+    "abdulbasit": "44 of 45",
+    "alafasy": "87 of 92",
+    "ghamadi": "45 of 45",
+    "husary_teach": "44 of 45",
+    "husary": "88 of 92",
+    "minshawi": "88 of 92",
+    "sudais": "87 of 92"
+   }
+  },
+  "whisper-tiny": {
+   "transcription": {
+    "abdulbasit": {
+     "clips": 45,
+     "WER": "125.8%",
+     "exactVerses": "2.2%",
+     "realTimeFactor": 0.12
+    },
+    "alafasy": {
+     "clips": 45,
+     "WER": "68.8%",
+     "exactVerses": "2.2%",
+     "realTimeFactor": 0.08
+    },
+    "ghamadi": {
+     "clips": 45,
+     "WER": "71.4%",
+     "exactVerses": "0.0%",
+     "realTimeFactor": 0.09
+    },
+    "husary_teach": {
+     "clips": 45,
+     "WER": "73.2%",
+     "exactVerses": "4.4%",
+     "realTimeFactor": 0.05
+    },
+    "husary": {
+     "clips": 45,
+     "WER": "80.3%",
+     "exactVerses": "0.0%",
+     "realTimeFactor": 0.06
+    },
+    "minshawi_teach": {
+     "clips": 45,
+     "WER": "630.3%",
+     "exactVerses": "0.0%",
+     "realTimeFactor": 0.21
+    },
+    "minshawi": {
+     "clips": 45,
+     "WER": "80.1%",
+     "exactVerses": "2.2%",
+     "realTimeFactor": 0.11
+    },
+    "sudais": {
+     "clips": 45,
+     "WER": "76.4%",
+     "exactVerses": "0.0%",
+     "realTimeFactor": 0.13
+    }
+   },
+   "transcriptionAll": {
+    "clips": 360,
+    "WER": "158.3%",
+    "exactVerses": "1.4%"
+   },
+   "minshawiTeachHeardTwice": "6 of 45",
+   "verification": {
+    "tolerance 0": {
+     "correctWronglyFlagged": "496 of 503 (98.6%)",
+     "similarVerseMissed": "0 of 96 (0.0%)",
+     "skippedPartMissed": "0 of 87 (0.0%)"
+    },
+    "tolerance 0.1": {
+     "correctWronglyFlagged": "496 of 503 (98.6%)",
+     "similarVerseMissed": "0 of 96 (0.0%)",
+     "skippedPartMissed": "0 of 87 (0.0%)"
+    },
+    "tolerance 0.2": {
+     "correctWronglyFlagged": "485 of 503 (96.4%)",
+     "similarVerseMissed": "1 of 96 (1.0%)",
+     "skippedPartMissed": "0 of 87 (0.0%)"
+    }
+   },
+   "similarOneWordApartMissedAtZero": "0 of 28",
+   "heardTheOtherVerseButWroteTheExpectedOne": "0 of 96",
+   "pointsAtTheRightWord": {
+    "atLeastOneRightPlace": "94 of 96 (97.9%)",
+    "exactlyTheRightPlaces": "9 of 96 (9.4%)"
+   },
+   "correctWronglyFlaggedByReciterAtZero": {
+    "abdulbasit": "44 of 45",
+    "alafasy": "90 of 92",
+    "ghamadi": "45 of 45",
+    "husary_teach": "43 of 45",
+    "husary": "91 of 92",
+    "minshawi": "91 of 92",
+    "sudais": "92 of 92"
+   }
+  }
+ }
+}
