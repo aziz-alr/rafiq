@@ -25,19 +25,21 @@ const COND={
   echo:f=>pcmAf(f,'aecho=0.8:0.9:60|120:0.4|0.3')
 };
 const asr=await pipeline('automatic-speech-recognition','Mustanad/whisper-base-ar-quran-onnx',{dtype:'q8'});
-const say=async x=>words((await asr(x,{chunk_length_s:30,stride_length_s:5})).text);
+// one clip must not stop the run: cap the output length, and count a crash as «nothing recognised»
+let failed=0;const say=async x=>{try{return words((await asr(x,{chunk_length_s:30,stride_length_s:5,max_new_tokens:400})).text);}catch(e){failed++;return[];}};
 const RECS=['husary','alafasy','sudais','abdulbasit'],out={conditions:{},secondVoice:null};
 const clip=(rec,key)=>plan.clips.find(c=>c.rec===rec&&c.key===key);
 for(const[name,make]of Object.entries(COND)){
-  let W=0,E=0,exact=0,n=0,missed=0,pairs=0;
+  let W=0,E=0,exact=0,n=0,missed=0,pairs=0;failed=0;
   for(const rec of RECS)for(const key of plan.sample){const c=clip(rec,key);if(!c)continue;const r=ref(key),d=align(r,await say(make(path.join(CACHE,c.file)))).dist;W+=r.length;E+=d;n++;if(!d)exact++;}
   // mistakes under the same condition: the reciter says a verse 1–3 words away from the expected one
   for(const rec of ['husary','alafasy'])for(const p of plan.pairs){const c=clip(rec,p.recited);if(!c)continue;pairs++;if(align(ref(p.expected),await say(make(path.join(CACHE,c.file)))).dist===0)missed++;}
-  out.conditions[name]={clips:n,WER:(100*E/W).toFixed(1)+'%',correctWronglyFlagged:`${n-exact} of ${n} (${(100*(n-exact)/n).toFixed(1)}%)`,similarVerseMissed:`${missed} of ${pairs}`};
+  out.conditions[name]={clips:n,WER:(100*E/W).toFixed(1)+'%',correctWronglyFlagged:`${n-exact} of ${n} (${(100*(n-exact)/n).toFixed(1)}%)`,similarVerseMissed:`${missed} of ${pairs}`,modelFailures:failed};
+  fs.writeFileSync('results-stress.json',JSON.stringify(out,null,1));
   console.log(name,JSON.stringify(out.conditions[name]));
 }
 // the second voice in the «teaching» recordings: split at the pause nearest the middle
-let W=0,E=0,exact=0,n=0,skipped=0;const examples=[];
+failed=0;let W=0,E=0,exact=0,n=0,skipped=0;const examples=[];
 for(const key of plan.sample){
   const c=clip('minshawi_teach',key);if(!c)continue;const f=path.join(CACHE,c.file);
   const m=[...String(execSilence(f)).matchAll(/silence_end: ([\d.]+) \| silence_duration: ([\d.]+)/g)].map(x=>({end:+x[1],start:+x[1]-+x[2]}));
@@ -47,6 +49,6 @@ for(const key of plan.sample){
   if(examples.length<6&&d)examples.push({verse:key,expected:r.join(' '),heard:h.join(' ')});
 }
 function execSilence(f){return spawnSync('ffmpeg',['-hide_banner','-i',f,'-af','silencedetect=noise=-32dB:d=0.35','-f','null','-'],{encoding:'utf8'}).stderr||'';}
-out.secondVoice={clips:n,noPauseFound:skipped,WER:n?(100*E/W).toFixed(1)+'%':'—',exactVerses:`${exact} of ${n}`,examples};
+out.secondVoice={clips:n,noPauseFound:skipped,WER:n?(100*E/W).toFixed(1)+'%':'—',exactVerses:`${exact} of ${n}`,modelFailures:failed,examples};
 console.log('second voice',JSON.stringify(out.secondVoice,null,1));
 fs.writeFileSync('results-stress.json',JSON.stringify(out,null,1));
