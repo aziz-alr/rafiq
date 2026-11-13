@@ -30,8 +30,8 @@
   },
   "pitch +4 semitones": {
    "clips": 180,
-   "WER": "120.7%",
-   "correctWronglyFlagged": "179 of 180 (99.4%)",
+   "WER": "1.0%",
+   "correctWronglyFlagged": "14 of 180 (7.8%)",
    "similarVerseMissed": "0 of 48",
    "modelFailures": 0
   },
