@@ -1,5 +1,6 @@
 import {S, TOTAL, PAGES, g, pageStart, pageEnd, sa} from '../data/quran.js';
 import {DAY} from './time.js';
+import {PERSONAL} from '../config.js';
 
 // ---------- state (everything from storage is untrusted) ----------
 export const isInt=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
@@ -92,11 +93,13 @@ export function cleanState(s){
   // how the app is used: personal, a student in a halaqa, or its teacher. Someone who already has a plan
   // or a log from an older version is a personal user; a brand-new visitor chooses on the first screen.
   out.role=['personal','student','teacher'].includes(s.role)?s.role:(out.plan||out.log.length?'personal':null);
+  // the personal edition has no halaqa: everyone is a personal user from the first screen
+  if(PERSONAL)out.role='personal';
   const st=s.settings&&typeof s.settings==='object'?s.settings:{};
   out.settings={
     // «الحلقات»: on by default only for those who already use it; switching it off hides the halaqa
     // screens and never deletes students, notes or the profile
-    halaqa:typeof st.halaqa==='boolean'?st.halaqa:(out.role==='student'||out.role==='teacher'||out.students.length>0),
+    halaqa:PERSONAL?false:typeof st.halaqa==='boolean'?st.halaqa:(out.role==='student'||out.role==='teacher'||out.students.length>0),
     streak:st.streak===true,                               // the day counter is opt-in
     dayStart:isInt(st.dayStart,0,12)?st.dayStart:0,        // hour at which «today» begins
     remind:typeof st.remind==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(st.remind)?st.remind:'',
