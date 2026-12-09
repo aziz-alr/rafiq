@@ -7,7 +7,7 @@ import {setDayStart} from '../core/time.js';
 import {renderAll,showTab} from './nav.js';
 import {restoreObject} from './backup.js';
 import {canInstall,promptInstall,isStandalone,isIOS,notifyState,askNotify} from './pwa.js';
-import {SINGLE,VERSION} from '../config.js';
+import {SINGLE,VERSION,PERSONAL} from '../config.js';
 
 function switchRow(id,label,hint,on,onChange){
   const b=h('button',{type:'button',class:'switch',role:'switch',id,'aria-checked':String(!!on),'aria-describedby':id+'-h',on:{click:()=>onChange(!on)}},h('span',{class:'sw-knob','aria-hidden':'true'}));
@@ -38,7 +38,7 @@ export function settingsCard(){
   const card=h('section',{class:'card',id:'settings'},h('h2',{style:'margin-bottom:4px'},'الإعدادات'),
     h('p',{class:'hint',style:'margin:0 0 6px'},'كلها اختيارية، وتبقى على هذا الجهاز.'));
   // 1) halaqa
-  card.append(switchRow('setHalaqa','الحلقات (طالب أو معلم)','لمن يحفظ في حلقة: إرسال التقرير للمعلم، واستقبال خططه وملاحظاته، ولوحة «حلقتي» للمعلم. إطفاؤه يخفيها فقط ولا يحذف شيئًا من بيانات الحلقة.',s.halaqa,v=>{
+  if(!PERSONAL)card.append(switchRow('setHalaqa','الحلقات (طالب أو معلم)','لمن يحفظ في حلقة: إرسال التقرير للمعلم، واستقبال خططه وملاحظاته، ولوحة «حلقتي» للمعلم. إطفاؤه يخفيها فقط ولا يحذف شيئًا من بيانات الحلقة.',s.halaqa,v=>{
     s.halaqa=v;if(v&&!state.role)state.role='personal';
     showTab('plan');toast(v?'فُعّلت الحلقات. اختر طريقة الاستخدام في الأسفل.':'أُخفيت الحلقات، وبياناتها محفوظة كما هي.');
     if(v)setTimeout(()=>{const c=document.getElementById('roleCard');if(c)c.scrollIntoView({block:'center'});},60);

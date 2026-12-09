@@ -3,6 +3,7 @@
 //   dist/rafiq-hifz.html → the single-file edition (bridge for people still using the old claude.ai page)
 // Optional environment:  RAFIQ_URL=https://example.org/   the app's public address (enables «انتقلنا»
 //                        in the single file and is written into halaqa messages)
+//                        RAFIQ_EDITION=personal           personal edition: no halaqa / teacher / student features at all
 //                        RAFIQ_OUT=dir                    output directory (default dist)
 import {build} from 'esbuild';
 import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
@@ -10,6 +11,7 @@ const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),di
 const rd=f=>fs.readFileSync(path.join(root,f),'utf8');
 const pkg=JSON.parse(rd('package.json'));
 const SITE=(process.env.RAFIQ_URL||'').trim();
+const PERSONAL=process.env.RAFIQ_EDITION==='personal';
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,10);
 const block=(html,name,repl)=>{const re=new RegExp(`<!--build:${name}-->[\\s\\S]*?<!--/build:${name}-->`);if(!re.test(html))throw new Error('missing build block '+name);return html.replace(re,()=>repl);};
 
@@ -22,7 +24,7 @@ async function jsqrAsset(){
 let JSQR='';
 async function bundle(single,version){
   const r=await build({entryPoints:[path.join(root,'src/main.js')],bundle:true,format:'iife',minify:true,target:['es2020','safari14'],write:false,legalComments:'none',
-    define:{__SINGLE__:String(single),__SITE_URL__:JSON.stringify(SITE),__VERSION__:JSON.stringify(version),__JSQR__:JSON.stringify(single?'':JSQR)}});
+    define:{__SINGLE__:String(single),__SITE_URL__:JSON.stringify(SITE),__VERSION__:JSON.stringify(version),__PERSONAL__:String(PERSONAL),__JSQR__:JSON.stringify(single?'':JSQR)}});
   return r.outputFiles[0].text;
 }
 async function css(){
